@@ -5,7 +5,7 @@ P1 and P2 must enforce the normative rules in docs/C1_CONTRACT.md.
 """
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Literal, Protocol
+from typing import Literal, Mapping, Protocol
 
 
 class SampleStatus(str, Enum):
@@ -39,10 +39,48 @@ class SessionStatus(str, Enum):
     FAILED = "failed"
 
 
+class StickControl(str, Enum):
+    LEFT = "left_stick"
+    RIGHT = "right_stick"
+
+
+class Button(str, Enum):
+    CROSS = "cross"
+    CIRCLE = "circle"
+    SQUARE = "square"
+    TRIANGLE = "triangle"
+
+
 @dataclass(frozen=True, slots=True)
-class Stimulus:
+class StickStimulus:
+    control: StickControl
     x: int
     y: int
+
+
+@dataclass(frozen=True, slots=True)
+class ButtonStimulus:
+    button: Button
+
+
+# Every ButtonStimulus is a press; neutral is a release, not a second stimulus.
+Stimulus = StickStimulus | ButtonStimulus
+
+
+class StimulusNotApplied(Exception):
+    """Backend.apply only: definitely no stimulus was applied."""
+
+
+class NoSampleBeforeDeadline(Exception):
+    """Backend.sample only: normal deadline reached, no additional sample or known loss."""
+
+
+class ObservationRejected(ValueError):
+    """Pre-application baseline or observation preparation rejected."""
+
+    def __init__(self, reason: InvalidReason, detail: str):
+        super().__init__(detail)
+        self.reason = reason
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,7 +150,33 @@ class Backend(Protocol):
 
 
 class Detector(Protocol):
+    def check_baseline(self, spec: TrialSpec, baseline: Sample) -> Decision: ...
     def classify(self, spec: TrialSpec, baseline: Sample, sample: Sample) -> Decision: ...
+
+
+class TrialObserver(Protocol):
+    """One prepared trial; P1 owns evaluation and continuity semantics."""
+
+    def start(self, applied_ns: int) -> None: ...
+    def feed(self, sample: Sample) -> TrialResult | None: ...
+    def close_at_deadline(self) -> TrialResult: ...
+
+
+class ObservationSession(Protocol):
+    """Session-local continuity state, owned by P1."""
+
+    def prepare(self, spec: TrialSpec, baseline: Sample) -> TrialObserver: ...
+
+
+class ObserverFactory(Protocol):
+    def __call__(self) -> ObservationSession: ...
+
+
+class TraceProjector(Protocol):
+    """P1-owned conversion; P2 never implements its own v1 projection."""
+
+    def project(self, report: SessionReport, config: Mapping[str, object],
+                *, dropped_events: int) -> dict[str, object] | None: ...
 
 
 class Session(Protocol):

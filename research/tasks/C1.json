@@ -10,17 +10,22 @@
   "results": [
     "Red commit cd285e6734219afd3c36e9d07b0d4dda5c5fa4d9: Ubuntu 3.11 and 3.13 failed as expected (ModuleNotFoundError: profiler.contracts).",
     "Contract declarations, normative ownership and lifecycle rules, and v1 outcome projection acceptance tests submitted; final exact-head CI must be checked before merge.",
-    "Implementation head 9ad57194a84c622301895254e23160566b3bf676: make check passed on Ubuntu/Python 3.11 and 3.13 (26 tests + synthetic smoke). macOS jobs queued at this checkpoint; check current PR head matrix before merge."
+    "Implementation head 9ad57194a84c622301895254e23160566b3bf676: make check passed on Ubuntu/Python 3.11 and 3.13 (26 tests + synthetic smoke). macOS jobs queued at this checkpoint; check current PR head matrix before merge.",
+    "Reviewer verified previous head d1cc3bd (26 tests); red review acceptance b157af3 failed on Linux as expected (missing StickStimulus).",
+    "Addressed all five review findings: one bounded-gap timeout rule, typed application certainty, single P1 observation/projector ownership, named stick and face-button stimuli, stable rule IDs and onboarding link. Check latest head CI before merge."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48337931274",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48338294090"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48338294090",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48338473397",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48409733455"
   ],
   "artifacts": [
     "profiler/contracts.py",
     "docs/C1_CONTRACT.md",
     "docs/C1_ACCEPTANCE.md",
-    "tests/test_contracts.py"
+    "tests/test_contracts.py",
+    "AGENTS.md"
   ],
   "limitations": [
     "Contract only; no runtime conformance claimed.",
