@@ -1,0 +1,33 @@
+{
+  "compiler_version": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": [
+    "--no-default-config",
+    "--target=x86_64-sie-ps5",
+    "-std=c11",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fPIC",
+    "-fno-stack-protector",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-c",
+    "probe.c",
+    "-o",
+    "probe.o"
+  ],
+  "header": {
+    "byte_order": "little",
+    "class": "ELF64",
+    "machine": "x86_64",
+    "type": "REL"
+  },
+  "identical_rebuild": true,
+  "object_bytes": 872,
+  "object_sha256": "af55ff5f4b8bcc7726e5d9d85f27b35ea693bda9f024de64743f931c7ca9ccf7",
+  "origin": "synthetic",
+  "scope": "compile_only_no_sdk",
+  "source_sha256": "5a4ab55c7c401be00348e32e2003a3fc15a2111986d862fd21e85f4690324012",
+  "target": "x86_64-sie-ps5"
+}
