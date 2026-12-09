@@ -11,12 +11,15 @@
     "Initial matrix green; review found smoke path issue, corrected in subsequent commits.",
     "Run 48290196920: 17 tests, four matrix jobs passed on dd7a0c2.",
     "Run 48292254332: four matrix jobs passed on 3dc6b13 (owner ADR 0002). Earlier 12 threads verified by reviewer.",
-    "Final review follow-ups: independent clock/config/terminal checks, Make requirement and README handoff documentation. Check PR head CI before acceptance."
+    "Final review follow-ups: independent clock/config/terminal checks, Make requirement and README handoff documentation. Check PR head CI before acceptance.",
+    "Run 48316809048: 21 tests, four matrix jobs passed on f50ec3a; reviewer independently verified all three preceding threads by mutation testing and inspection.",
+    "Round 3 adds strict-boundary and lower-bound-clamp regression tests; check current PR head CI."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48272662663",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48290196920",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48292254332"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48292254332",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48316809048"
   ],
   "artifacts": [],
   "limitations": [

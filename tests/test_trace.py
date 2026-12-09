@@ -163,6 +163,58 @@ class TraceTests(unittest.TestCase):
                 }
                 self.assertEqual(summarize(trace)["invalid"], 1)
 
+    def test_contract_boundaries(self):
+        def first(trace):
+            return trace["trials"][0]
+
+        def second(trace):
+            return trace["trials"][1]
+
+        def stale_equal_boundary(trace):
+            # Widen the gap so only the preceding-terminal equality is invalid.
+            trace["config"]["max_sample_gap_ns"] = 10**12
+            second(trace)["events"][1]["previous_negative_ns"] = first(trace)["events"][1]["t_ns"]
+
+        def zero_latency(trace):
+            trial = trace["trials"][-1]
+            trial["outcome"] = "timeout"
+            trial["events"][1] = {"kind": "timeout", "t_ns": trial["events"][0]["t_ns"]}
+
+        cases = [
+            ("stimulus at preceding terminal", "invalid stimulus time",
+             lambda t: second(t)["events"][0].update(t_ns=first(t)["events"][1]["t_ns"])),
+            ("repeated frame ID", "invalid/non-increasing frame identity",
+             lambda t: second(t)["events"][1].update(frame_id=first(t)["events"][1]["frame_id"])),
+            ("negative sample at preceding terminal", "invalid, stale or oversized observation interval",
+             stale_equal_boundary),
+            ("zero-width interval", "invalid, stale or oversized observation interval",
+             lambda t: first(t)["events"][1].update(previous_negative_ns=first(t)["events"][1]["t_ns"])),
+            ("zero latency", "nonpositive latency or invalid timestamp", zero_latency),
+            ("zero trial ID", "invalid/duplicate trial ID", lambda t: first(t).update(trial_id=0)),
+            ("zero FPS cap", "invalid fps_cap", lambda t: t["config"].update(fps_cap=0)),
+            ("wrong stimulus kind", "missing stimulus",
+             lambda t: first(t)["events"][0].update(kind="stimulus")),
+            ("wrong observation kind", "missing observation",
+             lambda t: first(t)["events"][1].update(kind="frame")),
+        ]
+        for name, message, change in cases:
+            with self.subTest(name=name):
+                trace = copy.deepcopy(self.trace)
+                change(trace)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(trace)
+
+    def test_lower_bound_clamped_for_pre_stimulus_negative(self):
+        trace = simulate(1, 42)
+        start, end = trace["trials"][0]["events"]
+        end.update(previous_negative_ns=start["t_ns"] - 1, t_ns=start["t_ns"] + 1)
+        result = summarize(trace)
+        for percentile in ("p50", "p95", "p99"):
+            with self.subTest(percentile=percentile):
+                self.assertEqual(result["observed_only_lower_bound_ns"][percentile], 0)
+                self.assertEqual(result["observed_only_upper_latency_ns"][percentile], 1)
+        self.assertEqual(result["observed_only_mean_sample_interval_ns"], 2)
+
     def test_relabelled_hardware_rejected(self):
         trace = copy.deepcopy(self.trace)
         trace.update(origin="hardware", clock="console_monotonic_ns")
