@@ -6,4 +6,6 @@ Evidence: synthetic. This contract does not implement a detector, scheduler, ada
 - Define sample/trial ownership, sample and normalized frame identities, continuity and freshness, explicit detector decisions, deadline/cancellation and neutral cleanup semantics.
 - Demonstrate a synthetic observed, timeout and invalid v1 trial via public result records and the existing validator; rejection of a wrong trial, stale or duplicate sample, and out-of-window observations is specified for the downstream implementations.
 - Freeze interfaces in a contract-only PR; no changes to trace.py, schema v1, model golden or hardware gate. Integration owner records merged C1 revision after review.
+- Review follow-up: freeze explicit stick and button stimulus types, typed known non-application and deadline exceptions, P1-owned observation and v1 projection protocols, and one bounded-gap TIMEOUT rule with explicit censoring limitations.
+- Number normative rules for downstream conformance tests; link the contract from AGENTS.md.
 - Run make check with no console, network or proprietary assets.

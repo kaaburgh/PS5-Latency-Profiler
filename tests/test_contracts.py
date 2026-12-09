@@ -6,7 +6,9 @@ from typing import get_type_hints
 from profiler.contracts import (
     Clock, Backend, Detector, Session, Cancellation, Sample, TrialSpec,
     Stimulus, SampleStatus, Decision, Outcome, InvalidReason, TrialResult,
-    SessionReport, SessionStatus,
+    SessionReport, SessionStatus, StickStimulus, ButtonStimulus, StickControl, Button,
+    StimulusNotApplied, NoSampleBeforeDeadline, ObservationRejected,
+    TrialObserver, ObservationSession, ObserverFactory, TraceProjector,
 )
 from profiler.trace import simulate, validate, summarize
 
@@ -23,10 +25,10 @@ class ContractTests(unittest.TestCase):
             (Session, "run", SessionReport),
         ):
             with self.subTest(protocol=protocol, method=method):
-                self.assertIs(get_type_hints(getattr(protocol, method))["return"], result)
+                self.assertEqual(get_type_hints(getattr(protocol, method))["return"], result)
 
     def test_value_records_and_distinct_identities(self):
-        spec = TrialSpec(1, Stimulus(100, 0), 10, 30, 5)
+        spec = TrialSpec(1, StickStimulus(StickControl.RIGHT, 100, 0), 10, 30, 5)
         first = Sample(1, 1, 7, 9, SampleStatus.OK, b"0")
         repeated_frame = Sample(1, 2, 7, 10, SampleStatus.OK, b"0")
         self.assertEqual(first.frame_id, repeated_frame.frame_id)
@@ -34,6 +36,33 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(spec.deadline_ns, 30)
         with self.assertRaises(FrozenInstanceError):
             first.sample_id = 9
+
+    def test_single_owner_observer_and_projector_signatures(self):
+        for protocol, method, result in (
+            (Detector, "check_baseline", Decision),
+            (ObserverFactory, "__call__", ObservationSession),
+            (ObservationSession, "prepare", TrialObserver),
+            (TrialObserver, "start", type(None)),
+            (TrialObserver, "feed", TrialResult | None),
+            (TrialObserver, "close_at_deadline", TrialResult),
+            (TraceProjector, "project", dict[str, object] | None),
+        ):
+            with self.subTest(protocol=protocol, method=method):
+                self.assertEqual(get_type_hints(getattr(protocol, method))["return"], result)
+        self.assertEqual(get_type_hints(Backend.apply)["stimulus"], Stimulus)
+
+    def test_stimulus_controls_and_failure_vocabulary(self):
+        left = StickStimulus(StickControl.LEFT, 100, 0)
+        right = StickStimulus(StickControl.RIGHT, 100, 0)
+        press = ButtonStimulus(Button.CROSS)
+        self.assertNotEqual(left, right)
+        self.assertEqual(press.button, Button.CROSS)
+        with self.assertRaises(FrozenInstanceError):
+            press.button = Button.CIRCLE
+        self.assertTrue(issubclass(StimulusNotApplied, Exception))
+        self.assertTrue(issubclass(NoSampleBeforeDeadline, Exception))
+        rejected = ObservationRejected(InvalidReason.STALE_SAMPLE, "synthetic stale baseline")
+        self.assertEqual(rejected.reason, InvalidReason.STALE_SAMPLE)
 
     def test_outcome_vocabulary_and_v1_examples(self):
         self.assertEqual({x.value for x in Outcome}, {"observed", "timeout", "invalid"})
@@ -48,7 +77,7 @@ class ContractTests(unittest.TestCase):
         )
         trace = simulate(1)
         trace["config"]["max_sample_gap_ns"] = 5
-        # Explicit test-only projection; P1/P2 own the production conversion.
+        # Explicit test-only projection; P1 alone owns the production conversion.
         trace["trials"] = []
         for record in records:
             terminal = {"t_ns": record.terminal_ns}
