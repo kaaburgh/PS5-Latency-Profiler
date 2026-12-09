@@ -7,7 +7,7 @@ from profiler.contracts import (
     Clock, Backend, Detector, Session, Cancellation, Sample, TrialSpec,
     Stimulus, SampleStatus, Decision, Outcome, InvalidReason, TrialResult,
     SessionReport, SessionStatus, StickStimulus, ButtonStimulus, StickControl, Button,
-    StimulusNotApplied, NoSampleBeforeDeadline, ObservationRejected,
+    StimulusNotApplied, NoSampleBeforeDeadline, ObservationRejected, ObservationFailed,
     TrialObserver, ObservationSession, ObserverFactory, TraceProjector,
 )
 from profiler.trace import simulate, validate, summarize
@@ -63,6 +63,17 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(issubclass(NoSampleBeforeDeadline, Exception))
         rejected = ObservationRejected(InvalidReason.STALE_SAMPLE, "synthetic stale baseline")
         self.assertEqual(rejected.reason, InvalidReason.STALE_SAMPLE)
+
+    def test_unrecordable_observation_fault_preserves_provenance(self):
+        for fault_ns in (None, 0, 10, 31):
+            with self.subTest(fault_ns=fault_ns):
+                failure = ObservationFailed(
+                    InvalidReason.STALE_SAMPLE, "synthetic unrecordable fault", fault_ns)
+                self.assertIsInstance(failure, Exception)
+                self.assertNotIsInstance(failure, ObservationRejected)
+                self.assertIs(failure.reason, InvalidReason.STALE_SAMPLE)
+                self.assertEqual(failure.fault_ns, fault_ns)
+                self.assertEqual(str(failure), "synthetic unrecordable fault")
 
     def test_outcome_vocabulary_and_v1_examples(self):
         self.assertEqual({x.value for x in Outcome}, {"observed", "timeout", "invalid"})
