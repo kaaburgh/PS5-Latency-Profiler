@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import struct
 import subprocess
 import sys
@@ -30,10 +29,21 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def run_probe(compiler):
+def compiler_identity(compiler):
+    """Fingerprint the selected executable without changing its invocation name."""
     compiler = Path(compiler)
     if not compiler.is_absolute() or not compiler.is_file():
         raise ValueError("provide an absolute path to a trusted installed Clang")
+    resolved = compiler.resolve(strict=True)
+    with resolved.open("rb") as handle:
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    return {"compiler_path": str(compiler), "compiler_resolved_path": str(resolved),
+            "compiler_sha256": digest}
+
+
+def run_probe(compiler):
+    compiler = Path(compiler)
+    identity = compiler_identity(compiler)
     version = subprocess.run([str(compiler), "--version"], check=True,
                              capture_output=True, text=True, timeout=30).stdout.strip()
     source = Path(__file__).with_name("p3") / "probe.c"
@@ -43,18 +53,20 @@ def run_probe(compiler):
         for name in ("one", "two"):
             work = Path(temp) / name
             work.mkdir()
-            shutil.copyfile(source, work / "probe.c")
+            (work / "probe.c").write_bytes(source_bytes)
             subprocess.run([str(compiler), *FLAGS], cwd=work, check=True,
                            capture_output=True, text=True, timeout=30)
             outputs.append((work / "probe.o").read_bytes())
+    if compiler_identity(compiler) != identity:
+        raise ValueError("compiler identity changed during probe")
     info = inspect_object(outputs[0])
     inspect_object(outputs[1])
     if outputs[0] != outputs[1]:
         raise ValueError("two compile-only outputs differ")
     return {"origin": "synthetic", "scope": "compile_only_no_sdk", "target": TARGET,
-            "compiler_version": version, "flags": list(FLAGS), "source_sha256": sha256(source_bytes),
-            "object_sha256": sha256(outputs[0]), "object_bytes": len(outputs[0]),
-            "identical_rebuild": True, "header": info}
+            **identity, "compiler_version": version, "flags": list(FLAGS),
+            "source_sha256": sha256(source_bytes), "object_sha256": sha256(outputs[0]),
+            "object_bytes": len(outputs[0]), "identical_rebuild": True, "header": info}
 
 
 def main(argv=None):

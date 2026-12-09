@@ -14,11 +14,17 @@
     "Pinned three upstream repos and relevant Git object IDs; upstream-reported SDK build and artifact digest at exact revision documented separately.",
     "Local synthetic Clang 17 cross-target compile produced identical ELF64 x86-64 relocatable objects in two temp directories (872 bytes, SHA-256 af55ff5f4b8bcc7726e5d9d85f27b35ea693bda9f024de64743f931c7ca9ccf7).",
     "Full SDK cross-link explicitly blocked; no SDK or llvm-config installed, DNS unavailable, no reviewed/pinned bundle or license decision. Final exact-head host CI must be checked before merge.",
-    "Implementation head b4f55b409d523fa0e7f103e77487c2a3ee20c95f: make check passed on Ubuntu/Python 3.11 and 3.13 (25 tests + synthetic smoke). macOS queued at checkpoint; check current PR head matrix before merge."
+    "Implementation head b4f55b409d523fa0e7f103e77487c2a3ee20c95f: make check passed on Ubuntu/Python 3.11 and 3.13 (25 tests + synthetic smoke). macOS queued at checkpoint; check current PR head matrix before merge.",
+    "Reviewer verified db1d79c (25 tests, four matrix jobs successful) and independently reported Clang 18.1.3 compile-only reproduction with distinct object hash.",
+    "Review acceptance fbd1306: Linux CI failed as expected on missing compiler_identity.",
+    "Tracked P3b in issue #12 (blocked on merged P3 and owner approvals for linkage/license scope and pinned source acquisition); P4 issue #5 now records P3b target-build gate.",
+    "Reran revised helper locally: same 872-byte object and source/object hashes; resolved compiler /usr/local/swift/usr/bin/clang-17 SHA-256 aa7389d9766be7e61df76cf094ac4f1861fd067e12908d1e9fd5cd7eb2a078f4. Evidence JSON refreshed."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339044506",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339575716"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339575716",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339795029",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48409844632"
   ],
   "artifacts": [
     "research/p3/ACCEPTANCE.md",
@@ -33,9 +39,11 @@
     "Upstream build/artifact metadata not independently reproduced or downloaded.",
     "PSCapture restricted source, SDK/DevLoop copyleft; no code reuse; project license undecided.",
     "No device access; ADR 0002 preserved.",
-    "P4 needs merged P2 and P3 and cannot claim its target-build gate until the SDK link blocker is resolved."
+    "P3b (#12) blocked on owner approvals and merged P3; P4 portable host work waits for P2/P3 and target-build acceptance also waits for merged successful P3b.",
+    "Compiler fingerprint is not a full environment or dependency pin."
   ],
   "next": [
+    "P3b",
     "P4"
   ],
   "updated_utc": "2026-12-09"
