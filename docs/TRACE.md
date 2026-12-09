@@ -1,6 +1,6 @@
 # Trace contract v1 (synthetic only)
 
-Pre-merge bootstrap contract. v1 accepts only synthetic data. A hardware schema requires a separately reviewed version with exact build, adapter/detector provenance, clock calibration, stimulus path, sample identity, observation endpoint and raw correlation evidence. A label is not authentication.
+Pre-merge bootstrap contract. v1 accepts only synthetic data. A hardware schema requires a separately reviewed version with exact build, adapter/detector provenance, clock calibration, stimulus path, sample identity, observation endpoint and raw correlation evidence. It is deferred until after the owner's first manual hardware report (docs/adr/0002-synthetic-only-traces.md). A label is not authentication.
 
 Strict JSON envelope: schema_version=1 (integer), origin="synthetic", clock="synthetic_ns", config, dropped_events (integer, exactly zero), trials (nonempty array). Unknown fields and duplicate JSON keys are rejected.
 

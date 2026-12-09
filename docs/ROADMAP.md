@@ -11,7 +11,7 @@ Select the highest-priority ready task. A blocked hardware item must not stop in
 | P3 | 3 | SDK and upstream compatibility research | P0 | pinned sources/licenses and reproducible cross-build spike; no device access |
 | P4 | 4 | Portable console core + controlled homebrew calibration target | P2,P3 | native tests and sanitizer pass; target builds; bounded trace ring, overflow accounting; no hardware claim |
 | P5 | 5 | PS5 input/frame/flip observation adapters | P1,P3,P4 | ABI and capture semantics documented, mocks and artifact hashes; unsupported firmware refused |
-| P6 | 6 | Authorized hardware calibration | P5 | homebrew frame ID correlation, observer overhead, clock/capture cadence, recovery verified; owner approval required |
+| P6 | 6 | Authorized hardware calibration | P5 | homebrew frame ID correlation, observer overhead, clock/capture cadence, recovery verified; owner approval required; owner runs sessions and writes the first report manually; hardware trace schema deferred (ADR 0002) |
 | P7 | 7 | Offline game baseline | P6 | repeatable scene, negative controls, raw evidence and interval statistics; no HDMI timing |
 | P8 | 8 | Internal stage attribution and comparisons | P7 | correlated optional markers, controlled A/B, reproducible uncertainty; no unsupported causal claims |
 

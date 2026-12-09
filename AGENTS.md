@@ -14,6 +14,7 @@ Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md, docs/AG
 - Physical actions require owner authorization per session, explicit target and firmware identity, exclusive lock, deadline and neutral-input cleanup. No automatic hardware job on push/PR; do not make a network call in the default path.
 - Start with a controlled homebrew target. Offline owned game research is a later gate. Never modify firmware, persistence or account state. No arbitrary memory writes, DRM circumvention or online gameplay.
 - Never download or execute unreviewed upstream binaries; pin revisions and hashes, check licenses, and isolate adapters. Do not copy restricted source; document independently derived interfaces and provenance.
+- Traces are synthetic-only (docs/adr/0002-synthetic-only-traces.md). Do not add or re-enable a hardware origin or clock, a hardware schema version, or code that writes hardware-labelled traces. The first hardware report is written manually by the owner; only a new owner-approved ADR reopens this.
 - All latency timestamps originate from one calibrated console monotonic clock in hardware mode. Do not substitute host arrival time. Distinguish frame availability, observation, flip and scan-out.
 - Preserve failed/timeout trials and measurement uncertainty. No hidden filtering. No destructive changes to raw evidence.
 - Keep CI least privilege. Do not expose LAN addresses, account identifiers, dumps, secrets, or game assets in public artifacts.
