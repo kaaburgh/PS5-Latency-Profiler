@@ -199,8 +199,10 @@ class CLITests(unittest.TestCase):
             scratch.mkdir()
             env = dict(os.environ, TMPDIR=str(scratch), PYTHONDONTWRITEBYTECODE="1")
             env.pop("MAKEFLAGS", None)
+            env.pop("MAKELEVEL", None)
+            env.pop("MFLAGS", None)
             for _ in range(2):
-                result = subprocess.run(["make", "smoke", f"PYTHON={sys.executable}"],
+                result = subprocess.run(["make", "--no-print-directory", "smoke", f"PYTHON={sys.executable}"],
                                         cwd=checkout, env=env, capture_output=True,
                                         text=True, timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr)
