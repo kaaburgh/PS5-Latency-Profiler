@@ -1,0 +1,33 @@
+{
+  "task_id": "C1",
+  "status": "review",
+  "base_sha": "bc0f6b9b2879eba5ef82f23ded77fddef3b06e9c",
+  "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/10",
+  "evidence_origin": "synthetic",
+  "commands": [
+    "make check (GitHub Host CI)"
+  ],
+  "results": [
+    "Red commit cd285e6734219afd3c36e9d07b0d4dda5c5fa4d9: Ubuntu 3.11 and 3.13 failed as expected (ModuleNotFoundError: profiler.contracts).",
+    "Contract declarations, normative ownership and lifecycle rules, and v1 outcome projection acceptance tests submitted; final exact-head CI must be checked before merge."
+  ],
+  "ci_urls": [
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48337931274"
+  ],
+  "artifacts": [
+    "profiler/contracts.py",
+    "docs/C1_CONTRACT.md",
+    "docs/C1_ACCEPTANCE.md",
+    "tests/test_contracts.py"
+  ],
+  "limitations": [
+    "Contract only; no runtime conformance claimed.",
+    "Merged SHA and final CI reconciliation by integration owner after acceptance.",
+    "All examples synthetic; ADR 0002 remains binding."
+  ],
+  "next": [
+    "P1",
+    "P2"
+  ],
+  "updated_utc": "2026-12-09"
+}
