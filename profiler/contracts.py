@@ -83,6 +83,15 @@ class ObservationRejected(ValueError):
         self.reason = reason
 
 
+class ObservationFailed(Exception):
+    """TrialObserver only: post-application fault without a valid terminal result."""
+
+    def __init__(self, reason: InvalidReason, detail: str, fault_ns: int | None):
+        super().__init__(detail)
+        self.reason = reason
+        self.fault_ns = fault_ns
+
+
 @dataclass(frozen=True, slots=True)
 class TrialSpec:
     trial_id: int
@@ -155,7 +164,11 @@ class Detector(Protocol):
 
 
 class TrialObserver(Protocol):
-    """One prepared trial; P1 owns evaluation and continuity semantics."""
+    """One prepared trial; P1 owns evaluation and continuity semantics.
+
+    start/feed/close_at_deadline raise ObservationFailed when a fault cannot
+    be represented as a terminal result. See C1-R10/R13 for failure handling.
+    """
 
     def start(self, applied_ns: int) -> None: ...
     def feed(self, sample: Sample) -> TrialResult | None: ...
