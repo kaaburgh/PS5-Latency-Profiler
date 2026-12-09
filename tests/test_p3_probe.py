@@ -1,8 +1,11 @@
 """Offline P3 compile-probe checks; synthetic object headers only."""
+import hashlib
+from pathlib import Path
 import struct
+import tempfile
 import unittest
 
-from research.p3_probe import inspect_object
+from research.p3_probe import inspect_object, compiler_identity
 
 
 def header():
@@ -32,3 +35,26 @@ class ObjectHeaderTests(unittest.TestCase):
         ]:
             with self.subTest(name=name), self.assertRaises(ValueError):
                 inspect_object(blob)
+
+class CompilerIdentityTests(unittest.TestCase):
+    def test_hash_resolved_binary_preserve_invocation_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "clang-18"
+            binary.write_bytes(b"synthetic compiler fixture")
+            alias = Path(temp) / "clang"
+            alias.symlink_to(binary.name)
+            identity = compiler_identity(alias)
+            self.assertEqual(identity, {
+                "compiler_path": str(alias),
+                "compiler_resolved_path": str(binary.resolve()),
+                "compiler_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+            })
+            binary.write_bytes(b"changed")
+            self.assertNotEqual(compiler_identity(alias)["compiler_sha256"],
+                                identity["compiler_sha256"])
+
+    def test_invalid_compiler_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for path in ("clang", Path(temp), Path(temp) / "missing"):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    compiler_identity(path)
