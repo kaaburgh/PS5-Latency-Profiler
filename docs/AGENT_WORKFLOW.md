@@ -1,0 +1,12 @@
+# Parallel agent workflow
+
+The repository owner is integration owner unless they explicitly delegate that role in an issue. Only that owner merges (or delegates a particular merge to a non-author). An agent cannot self-approve/merge by default. Same-account review comments do not constitute independent approval. CI is necessary, not sufficient.
+
+## Claim and lease
+Read current main, roadmap, issues and open PRs. Before implementation, post CLAIM task=<ID> agent=<unique run ID> base=<main SHA> lease_until=<UTC ISO timestamp> to the associated issue. For C1 use #2 and the C1 ID, distinct from P1. Re-read issue comments/PRs; among live competing claims the earliest server-created comment wins (tie: lower comment ID). Never treat a local check as an atomic distributed lock. A losing agent switches tasks. Renew with RENEW before lease expiry, release with RELEASE after PR/handoff, or mark BLOCKED with reason. Before push re-check ownership and remote head. Expired claims with open PRs still require integration-owner coordination before takeover. No concurrent writers to one branch. Do not hold a physical-device lease based on this protocol.
+
+## Shared contract and merge
+C1 freezes shared session/replay signatures and trace semantics in a reviewed contract-only PR. The integration owner records its merged SHA and interface paths in C1 handoff. P1/P2 consume that SHA (or a descendant with unchanged contract); P3 can proceed independently. Proposed shared changes go through a separate reviewed contract PR; integration owner sequences rebases and reruns tests. Agents update only their own task handoff and link it from issue and PR; shared roadmap/index is maintainer-owned. Verify exact head CI, review, dependencies and unresolved threads before merge. Close issues after merge; keep failed experiments and explicit blockers.
+
+## Machine-readable handoff
+One JSON file research/tasks/<task-id>.json per task (C1 separate). Required keys: task_id, status (in_progress, blocked, review, done), base_sha, revision_ref (commit or PR URL; avoid self-referential commit hashes), evidence_origin, commands (array), results (array), ci_urls (array), artifacts (array of paths/hashes or URLs), limitations (array), next (array), updated_utc. Do not include secrets or proprietary assets. A done state requires merged acceptance evidence; review is not done. Update via the owning branch only; integration owner reconciles after merge. The static index is not a live duplicated status database.

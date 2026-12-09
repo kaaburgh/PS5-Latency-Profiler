@@ -1,0 +1,1 @@
+Follow AGENTS.md as the canonical project instructions. Read the roadmap, architecture and measurement protocol before coding. Run the host checks; never imply synthetic data is real hardware evidence.
