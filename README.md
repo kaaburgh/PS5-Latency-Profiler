@@ -6,7 +6,7 @@ A research tool for reproducible console-internal input-to-frame latency measure
 
 ## Start here
 
-Requirements: Python 3.11+ and Git; Make is optional. No external Python dependencies.
+Requirements for development and the complete test suite: Python 3.11+, Git, and GNU Make (including the Makefile smoke regression). Individual CLI commands require only Python. No external Python dependencies.
 
     make check
     python3 -m profiler simulate --output runs/demo.json --trials 100 --seed 42
@@ -24,9 +24,12 @@ The simulation is an intentionally simplified model, not an emulator or a predic
 - [Trace format](docs/TRACE.md): machine-readable evidence contract.
 - [Hardware runbook](docs/HARDWARE.md): physical validation and recovery.
 - [Research sources](docs/SOURCES.md): upstream evidence and licensing restrictions.
-- [Research state](research/STATUS.md): durable handoff.
+- [Agent workflow](docs/AGENT_WORKFLOW.md): issue claims, leases, contract ownership, review and merge gates.
+- [Architecture decision records](docs/adr/): accepted decisions and proposed changes, including the owner's synthetic-only trace gate.
+- [Research index](research/STATUS.md): maintainer-owned task index.
+- [Per-task handoffs](research/tasks/): machine-readable evidence and status files.
 
-Use GitHub issues for task ownership and PRs for changes; use the roadmap and status file to resume after a context reset. Never report synthetic results as physical evidence.
+After a context reset, read the roadmap, the relevant research/tasks/<task-id>.json handoff and linked issue/PR, then check current main and active claims. Use GitHub issues for task ownership and PRs for changes. Do not edit the shared index during routine task handoffs. Never report synthetic results as physical evidence.
 
 ## Scope
 

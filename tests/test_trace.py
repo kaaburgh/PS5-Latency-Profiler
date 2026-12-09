@@ -112,6 +112,57 @@ class TraceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(trace)
 
+    def test_synthetic_clock_gate_independent_of_origin(self):
+        for clock in ("console_monotonic_ns", "", None):
+            with self.subTest(clock=clock):
+                trace = copy.deepcopy(self.trace)
+                trace["clock"] = clock
+                self.assertEqual(trace["origin"], "synthetic")
+                for operation in (validate, summarize):
+                    with self.assertRaisesRegex(ValueError, "clock/origin mismatch"):
+                        operation(trace)
+
+    def test_config_types_independently(self):
+        cases = [("seed", "42"), ("seed", True)]
+        for field in ("target", "firmware", "model", "output_mode", "observer", "revision"):
+            cases.extend((field, value) for value in (" ", "", 123, None))
+        for field in ("vrr", "hdr"):
+            cases.extend((field, value) for value in (1, 0, "false", None))
+        for field, value in cases:
+            with self.subTest(field=field, value=value):
+                trace = copy.deepcopy(self.trace)
+                trace["config"][field] = value
+                with self.assertRaisesRegex(ValueError, f"invalid {field}"):
+                    validate(trace)
+
+    def test_invalid_terminal_events(self):
+        cases = [
+            ("timeout", {"kind": "invalid"}, "missing timeout"),
+            ("invalid", {"kind": "timeout", "reason": "other"}, "missing invalid observation"),
+            ("invalid", {"kind": "invalid", "reason": "flaky"}, "invalid reason"),
+            ("invalid", {"kind": "invalid", "reason": None}, "invalid reason"),
+        ]
+        for outcome, end, message in cases:
+            with self.subTest(outcome=outcome, end=end):
+                trace = copy.deepcopy(self.trace)
+                trial = trace["trials"][-1]
+                trial["outcome"] = outcome
+                trial["events"][1] = dict(end, t_ns=trial["events"][0]["t_ns"] + 1)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(trace)
+
+    def test_all_supported_invalid_reasons(self):
+        for reason in ("ambiguous", "missing_frame", "stale_sample", "other"):
+            with self.subTest(reason=reason):
+                trace = copy.deepcopy(self.trace)
+                trial = trace["trials"][-1]
+                trial["outcome"] = "invalid"
+                trial["events"][1] = {
+                    "kind": "invalid", "reason": reason,
+                    "t_ns": trial["events"][0]["t_ns"] + 1,
+                }
+                self.assertEqual(summarize(trace)["invalid"], 1)
+
     def test_relabelled_hardware_rejected(self):
         trace = copy.deepcopy(self.trace)
         trace.update(origin="hardware", clock="console_monotonic_ns")
