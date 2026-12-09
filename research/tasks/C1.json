@@ -12,13 +12,15 @@
     "Contract declarations, normative ownership and lifecycle rules, and v1 outcome projection acceptance tests submitted; final exact-head CI must be checked before merge.",
     "Implementation head 9ad57194a84c622301895254e23160566b3bf676: make check passed on Ubuntu/Python 3.11 and 3.13 (26 tests + synthetic smoke). macOS jobs queued at this checkpoint; check current PR head matrix before merge.",
     "Reviewer verified previous head d1cc3bd (26 tests); red review acceptance b157af3 failed on Linux as expected (missing StickStimulus).",
-    "Addressed all five review findings: one bounded-gap timeout rule, typed application certainty, single P1 observation/projector ownership, named stick and face-button stimuli, stable rule IDs and onboarding link. Check latest head CI before merge."
+    "Addressed all five review findings: one bounded-gap timeout rule, typed application certainty, single P1 observation/projector ownership, named stick and face-button stimuli, stable rule IDs and onboarding link. Check latest head CI before merge.",
+    "Review implementation 76f67f2173b5abcc0e91a4e74e3a7b5104313883: 28 tests and smoke passed in both Linux jobs; checkpoint matrix: host (ubuntu-24.04, 3.11): success; host (macos-15, 3.13): queued; host (ubuntu-24.04, 3.13): success; host (macos-15, 3.11): queued. Verify final handoff head CI before merge."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48337931274",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48338294090",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48338473397",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48409733455"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48409733455",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48410169452"
   ],
   "artifacts": [
     "profiler/contracts.py",
