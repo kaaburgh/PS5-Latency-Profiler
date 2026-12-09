@@ -13,10 +13,12 @@
     "Red commit 5a969f91cf668a225fecd319f7ce2ae2e06e4772: both Linux CI jobs failed as expected due to absent research.p3_probe.",
     "Pinned three upstream repos and relevant Git object IDs; upstream-reported SDK build and artifact digest at exact revision documented separately.",
     "Local synthetic Clang 17 cross-target compile produced identical ELF64 x86-64 relocatable objects in two temp directories (872 bytes, SHA-256 af55ff5f4b8bcc7726e5d9d85f27b35ea693bda9f024de64743f931c7ca9ccf7).",
-    "Full SDK cross-link explicitly blocked; no SDK or llvm-config installed, DNS unavailable, no reviewed/pinned bundle or license decision. Final exact-head host CI must be checked before merge."
+    "Full SDK cross-link explicitly blocked; no SDK or llvm-config installed, DNS unavailable, no reviewed/pinned bundle or license decision. Final exact-head host CI must be checked before merge.",
+    "Implementation head b4f55b409d523fa0e7f103e77487c2a3ee20c95f: make check passed on Ubuntu/Python 3.11 and 3.13 (25 tests + synthetic smoke). macOS queued at checkpoint; check current PR head matrix before merge."
   ],
   "ci_urls": [
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339044506"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339044506",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48339575716"
   ],
   "artifacts": [
     "research/p3/ACCEPTANCE.md",
@@ -30,10 +32,11 @@
     "Synthetic compile-only; no SDK link or ABI/runtime proof.",
     "Upstream build/artifact metadata not independently reproduced or downloaded.",
     "PSCapture restricted source, SDK/DevLoop copyleft; no code reuse; project license undecided.",
-    "No device access; ADR 0002 preserved."
+    "No device access; ADR 0002 preserved.",
+    "P4 needs merged P2 and P3 and cannot claim its target-build gate until the SDK link blocker is resolved."
   ],
   "next": [
-    "P4 (only after P2 and P3 merged; full target build remains a separate gate)"
+    "P4"
   ],
   "updated_utc": "2026-12-09"
 }
