@@ -1,6 +1,6 @@
 {
   "task_id": "P0",
-  "status": "review",
+  "status": "done",
   "base_sha": "08e50a6a311278c42d99b0c093c99852c4e4c112",
   "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/1",
   "evidence_origin": "synthetic",
@@ -13,19 +13,20 @@
     "Run 48292254332: four matrix jobs passed on 3dc6b13 (owner ADR 0002). Earlier 12 threads verified by reviewer.",
     "Final review follow-ups: independent clock/config/terminal checks, Make requirement and README handoff documentation. Check PR head CI before acceptance.",
     "Run 48316809048: 21 tests, four matrix jobs passed on f50ec3a; reviewer independently verified all three preceding threads by mutation testing and inspection.",
-    "Round 3 adds strict-boundary and lower-bound-clamp regression tests; check current PR head CI."
+    "Round 3 adds strict-boundary and lower-bound-clamp regression tests; check current PR head CI.",
+    "Final run 48320045136: 23 tests and smoke checks passed across all four Linux/macOS × Python 3.11/3.13 matrix jobs on e88e8a5. PR #1 merged into main at 2e479f3f4f04c403987e9d9463e5cbb7093411ae; P0 accepted by owner."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48272662663",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48290196920",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48292254332",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48316809048"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48316809048",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48320045136"
   ],
   "artifacts": [],
   "limitations": [
-    "Listed CI runs predate final follow-up commit; latest evidence is linked in PR.",
     "No hardware schema or physical measurements; ADR 0002 remains binding.",
-    "License undecided; P0 remains in review until owner merge."
+    "License undecided."
   ],
   "next": [
     "C1",

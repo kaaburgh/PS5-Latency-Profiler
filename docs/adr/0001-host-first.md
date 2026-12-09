@@ -1,6 +1,6 @@
 # ADR 0001: Host-first, evidence-first
 
-Status: proposed in bootstrap.
+Status: accepted, 2026-12-09.
 
 Use Python standard library for host CLI, analysis, test fixtures and orchestration. Prefer a small portable C11 core for eventual PS5 payload integration, subject to a verified toolchain spike. Keep all timing-critical acquisition on the console, not host transport.
 
