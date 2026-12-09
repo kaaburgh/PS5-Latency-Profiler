@@ -21,7 +21,7 @@ Proposed platform split: portable C11 console core with a thin firmware-specific
 
 - Clock: integer monotonic nanoseconds, clock identity, resolution and calibration. No wall clock.
 - Stimulus: schedule a bounded change, record actual application and status, always restore neutral. Host request arrival is not application.
-- Observer: sample content, return frame identity and observation interval; distinguish content recognition from transport. Optional flip/GPU markers are independent measurements.
+- Observer: sample content, return frame identity and observation interval; distinguish content recognition from transport. Optional flip/GPU markers are independent measurements. P1 must establish sample identity/ownership, fresh baseline and sampling-gap semantics; v1 is synthetic only. Hardware acquisition requires a reviewed versioned contract.
 - Session: capability handshake, firmware/model/target identity, single active run, bounded duration, cancellation, error and cleanup. Unknown capabilities fail closed.
 - Trace sink: append-only raw records, sequence numbers and explicit lost-event counter. Timing path does not block on network or disk. Flush outside critical path; invalidate runs with lost events until a versioned partial-data policy exists.
 - Host transport: local test double first. No exposed service or arbitrary payload execution. Future authorized console transport must be explicit, bounded and local-network restricted.

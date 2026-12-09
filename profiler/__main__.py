@@ -1,8 +1,10 @@
 """Dependency-free CLI. No hardware/network operations."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 
 from .trace import simulate, summarize, validate
 
@@ -18,6 +20,28 @@ def read_trace(path):
 
     return json.loads(Path(path).read_text(encoding="utf-8"),
                       object_pairs_hook=unique_pairs)
+
+
+def write_trace(path, trace):
+    """Publish a complete file without replacing existing evidence (POSIX filesystem)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=".trace-", suffix=".tmp", delete=False) as handle:
+            tmp = Path(handle.name)
+            json.dump(trace, handle, indent=2, allow_nan=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(tmp, path)
+        except FileExistsError as error:
+            raise ValueError(f"refusing to overwrite existing evidence file {path}; "
+                             "choose a new --output") from error
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 
 def main(argv=None):
@@ -36,11 +60,7 @@ def main(argv=None):
         if args.command == "simulate":
             trace = simulate(args.trials, args.seed, args.fps, args.refresh_hz)
             path = Path(args.output)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            # Refuse accidental overwrite of an existing evidence file.
-            with path.open("x", encoding="utf-8") as handle:
-                json.dump(trace, handle, indent=2, allow_nan=False)
-                handle.write("\n")
+            write_trace(path, trace)
             result = {"origin": trace["origin"], "output": str(path),
                       "trials": len(trace["trials"])}
         else:
@@ -50,7 +70,7 @@ def main(argv=None):
                       else {"valid": True, "origin": trace["origin"]})
         print(json.dumps(result, sort_keys=True, allow_nan=False))
         return 0
-    except (OSError, ValueError, TypeError) as error:
+    except (OSError, ValueError, TypeError, RecursionError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

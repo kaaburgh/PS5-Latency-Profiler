@@ -1,0 +1,27 @@
+{
+  "task_id": "P0",
+  "status": "review",
+  "base_sha": "08e50a6a311278c42d99b0c093c99852c4e4c112",
+  "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/1",
+  "evidence_origin": "synthetic",
+  "commands": [
+    "make check"
+  ],
+  "results": [
+    "Initial matrix green; review found smoke path issue. Fixes submitted; check new head CI before acceptance."
+  ],
+  "ci_urls": [
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48272662663"
+  ],
+  "artifacts": [],
+  "limitations": [
+    "Initial run predates review fixes",
+    "No hardware schema or physical measurements",
+    "License undecided"
+  ],
+  "next": [
+    "C1",
+    "P3"
+  ],
+  "updated_utc": "2026-12-09"
+}

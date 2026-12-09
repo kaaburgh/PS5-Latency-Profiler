@@ -13,7 +13,7 @@ Requirements: Python 3.11+ and Git; Make is optional. No external Python depende
     python3 -m profiler validate runs/demo.json
     python3 -m profiler summarize runs/demo.json
 
-The simulation is an intentionally simplified model, not an emulator or a prediction of real latency. All outputs label the data origin.
+The simulation is an intentionally simplified model, not an emulator or a prediction of real latency. v1 accepts synthetic traces only. Summary quantiles are observed-only; timeout/invalid fractions are always reported. Output files are published atomically without overwriting existing evidence; for another run choose a new --output. Requires a local filesystem supporting hard links; an abrupt kill may leave a hidden temporary file, not a partially published target.
 
 ## Agent entry points
 

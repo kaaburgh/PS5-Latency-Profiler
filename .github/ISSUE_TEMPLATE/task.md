@@ -14,4 +14,5 @@ title: "[Task] "
 ## Hardware required?
 Default: no. If yes, specify authorization, target and recovery.
 
-## Handoff
+## Claim / handoff
+Use docs/AGENT_WORKFLOW.md; record unique run ID, lease and per-task JSON path.

@@ -21,23 +21,19 @@ def validate(trace):
     require(type(trace["schema_version"]) is int and trace["schema_version"] == 1,
             "unsupported schema")
     origin = trace["origin"]
-    require(origin in ("synthetic", "hardware"), "invalid origin")
-    require(trace["clock"] == ("synthetic_ns" if origin == "synthetic"
-                              else "console_monotonic_ns"), "clock/origin mismatch")
+    require(origin == "synthetic", "v1 supports synthetic origin only")
+    require(trace["clock"] == "synthetic_ns", "clock/origin mismatch")
     require(integer(trace["dropped_events"]) and trace["dropped_events"] == 0,
             "lost or invalid events")
     config = trace["config"]
-    fields(config, "seed fps refresh_hz target firmware model output_mode observer revision vrr hdr",
+    fields(config, "seed fps_cap refresh_millihz max_sample_gap_ns target firmware model output_mode observer revision vrr hdr",
            "config")
     require(type(config["seed"]) is int, "invalid seed")
-    for key in ("fps", "refresh_hz"):
+    require(config["fps_cap"] is None or integer(config["fps_cap"], 1), "invalid fps_cap")
+    for key in ("refresh_millihz", "max_sample_gap_ns"):
         require(integer(config[key], 1), f"invalid {key}")
     for key in ("target", "firmware", "model", "output_mode", "observer", "revision"):
         require(type(config[key]) is str and bool(config[key].strip()), f"invalid {key}")
-        if origin == "hardware":
-            require(config[key].strip().lower() not in ("none", "unknown", "synthetic",
-                                                       "simulator", "n/a"),
-                    f"missing hardware provenance: {key}")
     for key in ("vrr", "hdr"):
         require(type(config[key]) is bool, f"invalid {key}")
     require(type(trace["trials"]) is list and bool(trace["trials"]), "no trials")
@@ -64,11 +60,17 @@ def validate(trace):
                     "invalid/non-increasing frame identity")
             last_frame = end["frame_id"]
             require(integer(end["previous_negative_ns"]) and integer(end["t_ns"])
-                    and end["previous_negative_ns"] < end["t_ns"],
-                    "invalid observation interval")
+                    and last_end < end["previous_negative_ns"] < end["t_ns"]
+                    and end["t_ns"] - end["previous_negative_ns"] <= config["max_sample_gap_ns"],
+                    "invalid, stale or oversized observation interval")
         elif trial["outcome"] == "timeout":
             fields(end, "kind t_ns", "timeout")
             require(end["kind"] == "timeout", "missing timeout")
+        elif trial["outcome"] == "invalid":
+            fields(end, "kind t_ns reason", "invalid observation")
+            require(end["kind"] == "invalid", "missing invalid observation")
+            require(end["reason"] in ("ambiguous", "missing_frame", "stale_sample", "other"),
+                    "invalid reason")
         else:
             raise ValueError("invalid outcome")
         require(integer(end["t_ns"]) and end["t_ns"] > start["t_ns"],
@@ -103,19 +105,23 @@ def simulate(trials=100, seed=42, fps=30, refresh_hz=60):
                  "previous_negative_ns": positive - refresh_ns},
             ],
         })
-        cursor = positive + 2 * game_ns
+        # Leave room for a fresh negative sample after the preceding trial.
+        cursor = positive + max(2 * game_ns, refresh_ns + 1)
     return validate({
         "schema_version": 1, "origin": "synthetic", "clock": "synthetic_ns",
         "dropped_events": 0,
-        "config": {"seed": seed, "fps": fps, "refresh_hz": refresh_hz,
+        "config": {"seed": seed, "fps_cap": fps, "refresh_millihz": refresh_hz * 1000,
+                   "max_sample_gap_ns": refresh_ns,
                    "target": "synthetic", "firmware": "none", "model": "simulator",
                    "output_mode": "synthetic", "observer": "synthetic",
-                   "revision": "model-v1", "vrr": False, "hdr": False},
+                   "revision": "model-v2", "vrr": False, "hdr": False},
         "trials": records,
     })
 
 
 def nearest_rank(values, percentile):
+    require(type(percentile) is int and 1 <= percentile <= 100,
+            "percentile must be an integer in [1, 100]")
     if not values:
         return None
     ordered = sorted(values)
@@ -126,19 +132,27 @@ def nearest_rank(values, percentile):
 def summarize(trace):
     validate(trace)
     upper, lower, widths = [], [], []
+    counts = {"observed": 0, "timeout": 0, "invalid": 0}
     for trial in trace["trials"]:
-        if trial["outcome"] == "timeout":
+        counts[trial["outcome"]] += 1
+        if trial["outcome"] != "observed":
             continue
         start, end = trial["events"]
         upper.append(end["t_ns"] - start["t_ns"])
         lower.append(max(0, end["previous_negative_ns"] - start["t_ns"]))
         widths.append(end["t_ns"] - end["previous_negative_ns"])
     percentiles = (50, 95, 99)
+    attempted = len(trace["trials"])
     return {
         "origin": trace["origin"], "clock": trace["clock"],
-        "attempted": len(trace["trials"]), "observed": len(upper),
-        "timeouts": len(trace["trials"]) - len(upper),
-        "upper_observation_latency_ns": {f"p{p}": nearest_rank(upper, p) for p in percentiles},
-        "lower_observation_bound_ns": {f"p{p}": nearest_rank(lower, p) for p in percentiles},
-        "mean_sample_interval_ns": sum(widths) // len(widths) if widths else None,
+        "attempted": attempted, "observed": counts["observed"],
+        "timeouts": counts["timeout"], "invalid": counts["invalid"],
+        "observed_fraction": counts["observed"] / attempted,
+        "timeout_fraction": counts["timeout"] / attempted,
+        "invalid_fraction": counts["invalid"] / attempted,
+        "all_attempts_observed": counts["observed"] == attempted,
+        "quantile_population": "observed_only",
+        "observed_only_upper_latency_ns": {f"p{p}": nearest_rank(upper, p) for p in percentiles},
+        "observed_only_lower_bound_ns": {f"p{p}": nearest_rank(lower, p) for p in percentiles},
+        "observed_only_mean_sample_interval_ns": sum(widths) // len(widths) if widths else None,
     }

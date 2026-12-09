@@ -1,12 +1,12 @@
 # Agent operating contract
 
-Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md and research/STATUS.md before selecting work. Check open issues and PRs for overlap. These documents are the durable context, not chat history.
+Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md, docs/AGENT_WORKFLOW.md, docs/TRACE.md and research/STATUS.md before selecting work. Check open issues and PRs for overlap. These documents are the durable context, not chat history.
 
 ## Execution loop
-1. Select the highest-priority unblocked roadmap item; claim its issue or record the task in your PR. Work on a separate branch/worktree. Do not edit another agent's branch.
+1. Select the highest-priority unblocked roadmap item; claim its issue using the lease protocol in docs/AGENT_WORKFLOW.md. Work on a separate branch/worktree. Do not edit another agent's branch.
 2. Write an observable acceptance criterion and a failing test or reproducible investigation before implementation. Prefer an adapter, fixture and test over a platform assumption.
 3. Run make check (or python3 -m unittest discover -s tests -v plus the CLI smoke commands in README). Run focused tests, including malformed input, timeouts and cleanup. No skipped required tests, weakened assertions or fabricated results.
-4. Record commands, versions, commit IDs, artifacts, outcomes and remaining unknowns in the PR and research state. Use evidence labels: synthetic, upstream-reported, hardware-observed, inferred, unknown. Separate facts from hypotheses.
+4. Record commands, versions, commit IDs, artifacts, outcomes and remaining unknowns in the PR and its unique research/tasks/<task-id>.json handoff. Use evidence labels: synthetic, upstream-reported, hardware-observed, inferred, unknown. Separate facts from hypotheses.
 5. Open a small PR; link its issue, tests, limitations and next unblocked item. Do not merge your own PR or declare CI green without actual check results. If blocked by hardware, document the exact experiment and continue independent host tasks.
 
 ## Constraints
@@ -20,4 +20,4 @@ Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md and rese
 - Do not silently relax gates or change measurement definitions. Record material decisions in an ADR; ask the owner only for irreversible changes, permissions, or physical actions.
 
 ## Done
-Acceptance criteria met; automated tests and CI results recorded; provenance and assumptions documented; negative paths tested; no hardware claim without hardware evidence. Update research/STATUS.md and roadmap when a gate changes. If a change requires hardware, report host-tested / hardware-unverified explicitly.
+Acceptance criteria met; automated tests and CI results recorded; provenance and assumptions documented; negative paths tested; no hardware claim without hardware evidence. Update your per-task handoff; only the integration owner updates shared index or roadmap when a gate changes. If a change requires hardware, report host-tested / hardware-unverified explicitly.

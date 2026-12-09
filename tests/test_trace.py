@@ -1,11 +1,16 @@
 import copy
+import hashlib
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from profiler.__main__ import write_trace
 from profiler.trace import nearest_rank, simulate, summarize, validate
 
 
@@ -17,21 +22,31 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(self.trace, simulate(10, 42))
         self.assertNotEqual(self.trace, simulate(10, 43))
 
+    def test_model_v2_golden(self):
+        blob = json.dumps(self.trace, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(),
+                         "47d402edabc6f1fb25ff33fd99795249cb6acfd20321b57c0169570a2dd425d8")
+
     def test_observation_bounds(self):
         result = summarize(self.trace)
         self.assertEqual(result["origin"], "synthetic")
         self.assertEqual(result["attempted"], 10)
         self.assertEqual(result["observed"], 10)
         self.assertEqual(result["timeouts"], 0)
-        self.assertEqual(result["mean_sample_interval_ns"], 1_000_000_000 // 60)
+        self.assertEqual(result["observed_only_mean_sample_interval_ns"], 1_000_000_000 // 60)
         for p in ("p50", "p95", "p99"):
-            self.assertLessEqual(result["lower_observation_bound_ns"][p],
-                                 result["upper_observation_latency_ns"][p])
+            self.assertLessEqual(result["observed_only_lower_bound_ns"][p],
+                                 result["observed_only_upper_latency_ns"][p])
 
     def test_known_percentile(self):
         self.assertEqual(nearest_rank([4, 1, 3, 2], 50), 2)
         self.assertEqual(nearest_rank([4, 1, 3, 2], 95), 4)
         self.assertIsNone(nearest_rank([], 99))
+        self.assertEqual(nearest_rank([1, 2, 3], 100), 3)
+        for p in (0, -1, 101, True, 50.5):
+            for values in ([], [1, 2, 3]):
+                with self.subTest(p=p, values=values), self.assertRaises(ValueError):
+                    nearest_rank(values, p)
 
     def test_timeout_preserved(self):
         trial = self.trace["trials"][-1]
@@ -41,13 +56,35 @@ class TraceTests(unittest.TestCase):
         self.assertEqual((result["attempted"], result["observed"], result["timeouts"]),
                          (10, 9, 1))
 
+    def test_mixed_outcomes_are_conditional(self):
+        trace = simulate(100, 42)
+        for trial in trace["trials"][10:]:
+            trial["outcome"] = "timeout"
+            trial["events"][1] = {"kind": "timeout", "t_ns": trial["events"][0]["t_ns"] + 1}
+        result = summarize(trace)
+        self.assertEqual(result["observed_fraction"], 0.1)
+        self.assertEqual(result["timeout_fraction"], 0.9)
+        self.assertEqual(result["invalid_fraction"], 0)
+        self.assertFalse(result["all_attempts_observed"])
+        self.assertEqual(result["quantile_population"], "observed_only")
+        self.assertEqual(result["observed_only_upper_latency_ns"],
+                         summarize(simulate(10, 42))["observed_only_upper_latency_ns"])
+        trial = trace["trials"][-1]
+        trial["outcome"] = "invalid"
+        trial["events"][1].update(kind="invalid", reason="missing_frame")
+        result = summarize(trace)
+        self.assertEqual((result["timeouts"], result["invalid"]), (89, 1))
+        self.assertEqual(result["invalid_fraction"], 0.01)
+
     def test_all_timeouts(self):
         for trial in self.trace["trials"]:
             trial["outcome"] = "timeout"
             trial["events"][1] = {"kind": "timeout", "t_ns": trial["events"][0]["t_ns"] + 1}
         result = summarize(self.trace)
         self.assertEqual(result["timeouts"], 10)
-        self.assertIsNone(result["upper_observation_latency_ns"]["p50"])
+        self.assertEqual(result["timeout_fraction"], 1)
+        self.assertFalse(result["all_attempts_observed"])
+        self.assertIsNone(result["observed_only_upper_latency_ns"]["p50"])
 
     def test_invalid_traces(self):
         mutations = [
@@ -56,7 +93,11 @@ class TraceTests(unittest.TestCase):
             lambda t: t.update(dropped_events=1),
             lambda t: t.update(trials=[]),
             lambda t: t.update(extra="bad"),
-            lambda t: t["config"].update(fps=True),
+            lambda t: t["config"].update(fps_cap=True),
+            lambda t: t["config"].update(refresh_millihz=0),
+            lambda t: t["config"].update(max_sample_gap_ns=0),
+            lambda t: t["trials"][1]["events"][1].update(previous_negative_ns=0),
+            lambda t: t["trials"][0]["events"][1].update(previous_negative_ns=0),
             lambda t: t["trials"][1].update(trial_id=1),
             lambda t: t["trials"][1]["events"][0].update(t_ns=0),
             lambda t: t["trials"][0]["events"][1].update(previous_negative_ns=10**30),
@@ -70,6 +111,33 @@ class TraceTests(unittest.TestCase):
                 change(trace)
                 with self.assertRaises(ValueError):
                     validate(trace)
+
+    def test_relabelled_hardware_rejected(self):
+        trace = copy.deepcopy(self.trace)
+        trace.update(origin="hardware", clock="console_monotonic_ns")
+        trace["config"].update(target="game", firmware="13.60", model="PS5",
+                               observer="adapter", revision="abc")
+        for operation in (validate, summarize):
+            with self.assertRaisesRegex(ValueError, "synthetic origin only"):
+                operation(trace)
+
+    def test_fractional_refresh_and_uncapped_config(self):
+        self.trace["config"].update(fps_cap=None, refresh_millihz=59940, vrr=True)
+        validate(self.trace)
+        self.trace["config"]["refresh_millihz"] = 119880
+        validate(self.trace)
+
+    def test_fresh_pre_stimulus_negative_allowed(self):
+        trial = self.trace["trials"][0]
+        start, end = trial["events"]
+        end["previous_negative_ns"] = start["t_ns"] - 1
+        end["t_ns"] = start["t_ns"] + 1
+        validate(self.trace)
+
+    def test_extreme_rate_combinations(self):
+        for fps, hz in ((1000, 1), (1, 1000), (40, 120), (60, 59)):
+            with self.subTest(fps=fps, hz=hz):
+                validate(simulate(100, 42, fps, hz))
 
     def test_invalid_simulator_args(self):
         for args in ((0,), (100001,), (1, 42, 0), (1, 42, 30, 1001)):
@@ -88,8 +156,11 @@ class CLITests(unittest.TestCase):
             args = ("simulate", "--output", path, "--trials", "5")
             self.assertEqual(self.invoke(*args).returncode, 0)
             original = Path(path).read_bytes()
-            self.assertEqual(self.invoke(*args).returncode, 2)
+            refused = self.invoke(*args)
+            self.assertEqual(refused.returncode, 2)
+            self.assertIn("choose a new --output", refused.stderr)
             self.assertEqual(Path(path).read_bytes(), original)
+            self.assertEqual(list(Path(temp).iterdir()), [Path(path)])
             self.assertEqual(self.invoke("validate", path).returncode, 0)
             result = self.invoke("summarize", path)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -98,11 +169,46 @@ class CLITests(unittest.TestCase):
     def test_malformed_and_duplicate_json(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "bad.json"
-            for data in ("{", '{"origin":"synthetic","origin":"hardware"}'):
+            for data in ("{", '{"origin":"synthetic","origin":"hardware"}', "[" * 100_000):
                 path.write_text(data, encoding="utf-8")
                 result = self.invoke("validate", str(path))
                 self.assertEqual(result.returncode, 2)
                 self.assertNotIn("Traceback", result.stderr)
+
+
+    def test_failed_write_leaves_no_target_or_temp(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trace.json"
+            with patch("profiler.__main__.json.dump", side_effect=OSError("interrupted write")):
+                with self.assertRaises(OSError):
+                    write_trace(path, simulate(1))
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
+    def test_smoke_twice_preserves_checkout_and_temp(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp) / "checkout"
+            checkout.mkdir()
+            shutil.copy2(root / "Makefile", checkout)
+            shutil.copytree(root / "profiler", checkout / "profiler",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            (checkout / "mp").mkdir()
+            sentinel = checkout / "mp" / "sentinel"
+            sentinel.write_text("untouched", encoding="utf-8")
+            scratch = Path(temp) / "temp with space"
+            scratch.mkdir()
+            env = dict(os.environ, TMPDIR=str(scratch), PYTHONDONTWRITEBYTECODE="1")
+            env.pop("MAKEFLAGS", None)
+            for _ in range(2):
+                result = subprocess.run(["make", "smoke", f"PYTHON={sys.executable}"],
+                                        cwd=checkout, env=env, capture_output=True,
+                                        text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                output = json.loads(result.stdout.splitlines()[0])["output"]
+                self.assertEqual(Path(output).parent.parent, scratch)
+                self.assertEqual(sentinel.read_text(encoding="utf-8"), "untouched")
+                self.assertEqual(list((checkout / "mp").iterdir()), [sentinel])
+                self.assertEqual(list(scratch.iterdir()), [])
 
 
 if __name__ == "__main__":
