@@ -1,4 +1,5 @@
 """Deterministic synthetic observation and recorded fixture replay (C1-R04–R10, R16)."""
+from collections.abc import Mapping
 from dataclasses import dataclass
 import struct
 
@@ -229,10 +230,18 @@ class V1Projector:
                 and report.clock == "synthetic_ns", "non-synthetic report")
         require(integer(dropped_events) and dropped_events == 0, "lost or invalid events")
         require(not report.unrecordable_attempts, "unrecordable attempts cannot project")
+        require(isinstance(config, Mapping), "invalid config mapping")
         config = dict(config)
         validate_config(config)
-        require(isinstance(report.status, SessionStatus) and type(report.cleanup_confirmed) is bool,
-                "invalid report metadata")
+        require(isinstance(report.status, SessionStatus) and type(report.cleanup_confirmed) is bool
+                and type(report.results) is tuple and type(report.unattempted_trial_ids) is tuple
+                and type(report.unrecordable_attempts) is tuple
+                and (report.detail is None or type(report.detail) is str), "invalid report metadata")
+        if report.status is SessionStatus.COMPLETE:
+            require(report.cleanup_confirmed and not report.unattempted_trial_ids,
+                    "incomplete complete report")
+        if report.status is SessionStatus.CANCELLED:
+            require(report.cleanup_confirmed, "cancelled report lacks confirmed cleanup")
         seen = set()
         for trial_id in report.unattempted_trial_ids:
             require(integer(trial_id, 1) and trial_id not in seen, "invalid/duplicate report ID")

@@ -11,10 +11,12 @@
   "results": [
     "C1 PR #10 merged at e19ca4cfe4e43531b462066dafc7bf4f444923e3; verified dependency despite stale C1 handoff review status.",
     "Red 2b466f97be62087ad5e2c1d0fc6e5787884d52b5: Linux 3.11 failed as expected, missing profiler.replay.",
-    "Implemented C1 observation, exact synthetic signal detector, replay fixtures and single v1 projector. Final CI pending."
+    "Implemented C1 observation, exact synthetic signal detector, replay fixtures and single v1 projector. Final CI pending.",
+    "Implementation d04fc95: verified Ubuntu 3.13 make check 44 tests and smoke, including all 11 original P1 tests. Added multi-trial mixed-outcome, rejected CLI and incomplete-report regression coverage."
   ],
   "ci_urls": [
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48449820341"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48449820341",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450060085"
   ],
   "artifacts": [
     "profiler/replay.py",

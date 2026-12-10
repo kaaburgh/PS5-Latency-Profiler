@@ -176,3 +176,52 @@ class ReplayTests(unittest.TestCase):
                             (), (), True, None)
         with self.assertRaises(ValueError):
             projector.project(bad, config, dropped_events=0)
+
+    def test_multi_trial_observed_timeout_invalid(self):
+        fixture = json.loads(FIXTURE.read_text())
+        timeout = copy.deepcopy(fixture["trials"][0])
+        timeout.update(trial_id=2, stimulus_at_ns=40, deadline_ns=55, applied_ns=40)
+        timeout["baseline"].update(trial_id=2, sample_id=5, frame_id=5, t_ns=39)
+        for i, t in enumerate([44, 49, 50], 6):
+            timeout["samples"][i-6].update(trial_id=2, sample_id=i, frame_id=i, t_ns=t,
+                                          payload_hex="0000000000")
+        invalid = copy.deepcopy(timeout)
+        invalid.update(trial_id=3, stimulus_at_ns=70, deadline_ns=85, applied_ns=70)
+        invalid["baseline"].update(trial_id=3, sample_id=9, frame_id=9, t_ns=69)
+        invalid["samples"] = [{"trial_id": 3, "sample_id": 10, "frame_id": None,
+                               "t_ns": 73, "status": "overwritten", "payload_hex": ""}]
+        fixture["trials"] += [timeout, invalid]
+        result = replay(fixture)
+        summary = summarize(result.trace)
+        self.assertEqual((summary["observed"], summary["timeouts"], summary["invalid"]), (1, 1, 1))
+        self.assertEqual(result.diagnostics[1]["tail_gap_ns"], 5)
+        self.assertEqual(result.trace["trials"][2]["events"][1]["reason"], "missing_frame")
+
+    def test_rejected_cli_never_publishes(self):
+        fixture = json.loads(FIXTURE.read_text())
+        fixture["trials"][0]["samples"][0]["t_ns"] = 10
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trace.json"
+            raw = Path(temp) / "fixture.json"
+            raw.write_text(json.dumps(fixture))
+            command = [sys.executable, "-m", "profiler", "replay", str(raw), "--output", str(path)]
+            result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(path.exists())
+            self.assertIn("fault_ns=10", result.stderr)
+            self.assertEqual(json.loads(raw.read_text()), fixture)
+
+    def test_projection_preserves_partial_attempts_and_rejects_bad_report(self):
+        projector = V1Projector()
+        config = simulate(1)["config"]
+        observed = TrialResult(1, Outcome.OBSERVED, 10, 12, 1, 9, None)
+        report = SessionReport(SessionStatus.CANCELLED, (observed,), (2,), (), True, "cancelled")
+        trace = projector.project(report, config, dropped_events=0)
+        self.assertEqual(summarize(trace)["attempted"], 1)
+        for report in (
+            SessionReport(SessionStatus.COMPLETE, (observed,), (2,), (), True, None),
+            SessionReport(SessionStatus.COMPLETE, (observed,), (), (), False, None),
+            SessionReport(SessionStatus.CANCELLED, (observed,), (1,), (), True, None),
+        ):
+            with self.assertRaises(ValueError):
+                projector.project(report, config, dropped_events=0)
