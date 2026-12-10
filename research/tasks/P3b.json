@@ -1,0 +1,40 @@
+{
+  "task_id": "P3b",
+  "status": "blocked",
+  "base_sha": "1151618b03170a60cd498b27b8eb23d4bfeda101",
+  "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/16",
+  "evidence_origin": "synthetic",
+  "commands": [
+    "command -v clang-18 llvm-config-18 ld.lld-18 llvm-readelf-18",
+    "clang --version; make --version; git --version",
+    "ls -d /usr/lib/llvm-18 /opt/ps5-payload-sdk",
+    "apt-cache policy clang-18 llvm-18 lld-18",
+    "GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.connectTimeout=5 ls-remote https://github.com/ps5-payload-dev/sdk.git HEAD",
+    "make check (unchanged host suite via GitHub CI only; no SDK job)"
+  ],
+  "results": [
+    "Verified P3 and ADR 0003 merged and owner source-fetch approval in issue #12; no approval blocker for the specified isolated local build.",
+    "Local Debian 13.3 preflight failed: distro clang-18/llvm-config-18/ld.lld-18 absent; SDK source remote DNS resolution failed (git exit 128); no SDK installed or cached toolchain packages.",
+    "Read pinned SDK makefiles/wrappers via GitHub connector; ordinary C install path appears not to require optional unpinned stubs download or libcxx.sh, neither invoked. Audit and reproducible follow-up documented.",
+    "No SDK source checkout, source archive SHA-256, cross-link, target artifact or successful P3b acceptance evidence.",
+    "Documentation-only preflight head 304a467: unchanged host CI checkpoint: host (macos-15, 3.13): success; host (ubuntu-24.04, 3.11): success; host (ubuntu-24.04, 3.13): success; host (macos-15, 3.11): success. This is not SDK build evidence."
+  ],
+  "ci_urls": [
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451610399"
+  ],
+  "artifacts": [
+    "research/p3b/ACCEPTANCE.md",
+    "research/p3b/BUILD_REVIEW.md"
+  ],
+  "limitations": [
+    "Blocked by execution environment; need isolated Linux with approved distro LLVM 18 and network access for pinned source/package acquisition, then offline build.",
+    "API source metadata is upstream-reported; no full checkout/script execution or file-level source audit.",
+    "Do not run SDK build in CI, execute output or publish linked binaries. ADR 0002 preserved.",
+    "P4 target-build gate remains blocked; portable host work waits for merged P2/P3."
+  ],
+  "next": [
+    "P3b retry in approved isolated environment",
+    "P4 target-build acceptance after successful merged P3b"
+  ],
+  "updated_utc": "2026-12-10"
+}
