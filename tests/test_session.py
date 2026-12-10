@@ -312,3 +312,23 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(result.unrecordable_attempts, ())
         self.assertTrue(result.cleanup_confirmed)
         self.assertIsNone(backend.state)
+
+    def test_cancellation_during_timeout_closure_is_unrecordable(self):
+        _, backend, flag, factory, runner = build(actions=[(1, ("timeout",))])
+        prepare = factory.prepare
+        def cancelling_prepare(spec, baseline):
+            observer = prepare(spec, baseline)
+            close = observer.close_at_deadline
+            def close_then_cancel():
+                result = close()
+                flag.cancel()
+                return result
+            observer.close_at_deadline = close_then_cancel
+            return observer
+        factory.prepare = cancelling_prepare
+        result = runner.run((spec(),), flag)
+        self.assertEqual(result.status, SessionStatus.FAILED)
+        self.assertEqual(result.results, ())
+        self.assertEqual(result.unrecordable_attempts[0].applied_ns, 10)
+        self.assertTrue(result.cleanup_confirmed)
+        self.assertIsNone(backend.state)

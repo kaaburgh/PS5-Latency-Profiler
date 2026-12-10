@@ -79,21 +79,21 @@ class VirtualBackend:
     def sample(self, trial_id, deadline_ns, cancellation):
         self.calls.append(("sample", self.clock.now_ns(), trial_id))
         if cancellation.requested():
-            raise RuntimeError("cancelled before acquisition")
+            raise _Cancelled("cancelled before acquisition")
         if self.samples:
             pending = self.samples[0]
             if isinstance(pending, Sample) and integer(pending.t_ns):
                 if pending.t_ns <= deadline_ns:
                     self.clock.wait_until_ns(max(self.clock.now_ns(), pending.t_ns), cancellation)
                     if cancellation.requested():
-                        raise RuntimeError("cancelled before acquisition")
+                        raise _Cancelled("cancelled before acquisition")
                     return self.samples.popleft()
             else:
                 # The observer owns malformed-sample classification.
                 return self.samples.popleft()
         self.clock.wait_until_ns(deadline_ns, cancellation)
         if cancellation.requested():
-            raise RuntimeError("cancelled before acquisition")
+            raise _Cancelled("cancelled before acquisition")
         raise NoSampleBeforeDeadline("normal synthetic deadline")
 
     def neutralize(self, deadline_ns):
@@ -198,10 +198,10 @@ class SessionRunner:
                 result = observer.close_at_deadline()
                 break
             result = observer.feed(sample)
-            self._check(cancellation)
             self._bounded(spec.deadline_ns)
             if result is not None:
                 break
+            self._check(cancellation)
             if (isinstance(sample, Sample) and type(sample.t_ns) is int
                     and sample.t_ns == spec.deadline_ns
                     and self._time() == spec.deadline_ns):
@@ -209,7 +209,6 @@ class SessionRunner:
                 break
         else:
             raise RuntimeError("sample budget exhausted")
-        self._check(cancellation)
         self._bounded(spec.deadline_ns)
         # Report accounting only; detector and acquisition semantics belong to P1.
         require(isinstance(result, TrialResult) and result.trial_id == spec.trial_id
@@ -218,6 +217,11 @@ class SessionRunner:
                 and applied < result.terminal_ns <= spec.deadline_ns
                 and result.terminal_ns <= self._time()
                 and isinstance(result.outcome, Outcome), "invalid observer terminal record")
+        # A known observed/invalid terminal is already evidence. Keep it even
+        # if cancellation arrived during evaluation; the caller stops after cleanup.
+        # A normal timeout, unlike such a terminal, requires no cancellation.
+        if result.outcome is Outcome.TIMEOUT:
+            self._check(cancellation)
         return result
 
     def _cleanup(self):
