@@ -1,0 +1,33 @@
+{
+  "task_id": "P2",
+  "status": "review",
+  "base_sha": "1151618b03170a60cd498b27b8eb23d4bfeda101",
+  "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/15",
+  "evidence_origin": "synthetic",
+  "commands": [
+    "make check (GitHub host CI)"
+  ],
+  "results": [
+    "C1 merged at e19ca4cfe4e43531b462066dafc7bf4f444923e3; independent of unmerged P1.",
+    "Red eebeb91bdb8cb54a42adafce0768eb337d8e3379: Ubuntu 3.13 failed as expected, missing profiler.session.",
+    "Implemented bounded synthetic session with shared lease, deterministic clock/backend, scripted observer injection, failure accounting and cleanup. Final CI pending."
+  ],
+  "ci_urls": [
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450681766"
+  ],
+  "artifacts": [
+    "profiler/session.py",
+    "tests/test_session.py",
+    "docs/P2_SESSION.md"
+  ],
+  "limitations": [
+    "Synthetic only; cooperative synchronous deadlines detect overruns on return but cannot preempt never-returning backend.",
+    "No P1 integration until both PRs merge; no trace projection, network or physical backend.",
+    "No independently established terminal times for operational exceptions: retain unrecordable attempts rather than fabricate latency.",
+    "C1 handoff requires owner reconciliation."
+  ],
+  "next": [
+    "P4"
+  ],
+  "updated_utc": "2026-12-10"
+}
