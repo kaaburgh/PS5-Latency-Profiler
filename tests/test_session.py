@@ -278,3 +278,37 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(report.status, SessionStatus.FAILED)
         self.assertEqual(report.results, ())
         self.assertTrue(report.cleanup_confirmed)
+
+    def test_cancellation_during_baseline_wait(self):
+        clock, backend, _, _, runner = build()
+        class AtTime:
+            def requested(self):
+                return clock.now_ns() >= 9
+        result = runner.run((spec(),), AtTime())
+        self.assertEqual(result.status, SessionStatus.CANCELLED)
+        self.assertEqual(result.unattempted_trial_ids, (1,))
+        self.assertEqual(result.unrecordable_attempts, ())
+        self.assertFalse(any(c[0] == "apply" for c in backend.calls))
+        self.assertTrue(result.cleanup_confirmed)
+
+    def test_terminal_result_retained_on_cancellation_after_feed(self):
+        clock, backend, flag, factory, runner = build()
+        prepare = factory.prepare
+        def cancelling_prepare(spec, baseline):
+            observer = prepare(spec, baseline)
+            feed = observer.feed
+            def feed_then_cancel(sample):
+                result = feed(sample)
+                flag.cancel()
+                return result
+            observer.feed = feed_then_cancel
+            return observer
+        factory.prepare = cancelling_prepare
+        result = runner.run((spec(), spec(2, 40, 55)), flag)
+        self.assertEqual(result.status, SessionStatus.CANCELLED)
+        self.assertEqual(len(result.results), 1)
+        self.assertEqual(result.results[0].outcome, Outcome.OBSERVED)
+        self.assertEqual(result.unattempted_trial_ids, (2,))
+        self.assertEqual(result.unrecordable_attempts, ())
+        self.assertTrue(result.cleanup_confirmed)
+        self.assertIsNone(backend.state)
