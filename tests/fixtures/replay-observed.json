@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "origin": "synthetic",
+  "clock": "synthetic_ns",
+  "config": {
+    "seed": 0,
+    "fps_cap": 30,
+    "refresh_millihz": 60000,
+    "max_sample_gap_ns": 5,
+    "target": "synthetic",
+    "firmware": "none",
+    "model": "fixture",
+    "output_mode": "synthetic",
+    "observer": "signal-v1",
+    "revision": "replay-v1",
+    "vrr": false,
+    "hdr": false
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "stimulus": {
+        "control": "right_stick",
+        "x": 100,
+        "y": 0
+      },
+      "stimulus_at_ns": 10,
+      "deadline_ns": 25,
+      "applied_ns": 10,
+      "neutralized": true,
+      "baseline": {
+        "trial_id": 1,
+        "sample_id": 1,
+        "frame_id": 1,
+        "t_ns": 9,
+        "status": "ok",
+        "payload_hex": "0000000000"
+      },
+      "samples": [
+        {
+          "trial_id": 1,
+          "sample_id": 2,
+          "frame_id": 2,
+          "t_ns": 12,
+          "status": "ok",
+          "payload_hex": "0000000008"
+        },
+        {
+          "trial_id": 1,
+          "sample_id": 3,
+          "frame_id": 3,
+          "t_ns": 15,
+          "status": "ok",
+          "payload_hex": "ff9c000000"
+        },
+        {
+          "trial_id": 1,
+          "sample_id": 4,
+          "frame_id": 4,
+          "t_ns": 20,
+          "status": "ok",
+          "payload_hex": "0064000000"
+        }
+      ]
+    }
+  ]
+}
