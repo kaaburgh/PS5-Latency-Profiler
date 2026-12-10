@@ -11,12 +11,14 @@
     "C1 merged at e19ca4cfe4e43531b462066dafc7bf4f444923e3; independent of unmerged P1.",
     "Red eebeb91bdb8cb54a42adafce0768eb337d8e3379: Ubuntu 3.13 failed as expected, missing profiler.session.",
     "Implemented bounded synthetic session with shared lease, deterministic clock/backend, scripted observer injection, failure accounting and cleanup. Final CI pending.",
-    "Implementation 7cdf445: all four host jobs passed 45 tests + smoke. Additional red regression c24b6f9 reproduced two cancellation accounting bugs on Linux 3.13 (incorrect FAILED for pre-application baseline cancellation; lost valid observed terminal on cancellation during evaluation). Corrected both and added a negative control for cancelled timeout closure."
+    "Implementation 7cdf445: all four host jobs passed 45 tests + smoke. Additional red regression c24b6f9 reproduced two cancellation accounting bugs on Linux 3.13 (incorrect FAILED for pre-application baseline cancellation; lost valid observed terminal on cancellation during evaluation). Corrected both and added a negative control for cancelled timeout closure.",
+    "Regression head f78c31f: 48 tests and smoke passed on Ubuntu 3.13; matrix at checkpoint: host (ubuntu-24.04, 3.11): success; host (ubuntu-24.04, 3.13): success; host (macos-15, 3.13): queued; host (macos-15, 3.11): queued. Verify exact handoff head CI before merge."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450681766",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450902484",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451037442"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451037442",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451155985"
   ],
   "artifacts": [
     "profiler/session.py",
