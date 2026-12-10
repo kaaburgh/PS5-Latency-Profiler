@@ -1,6 +1,6 @@
 # Agent operating contract
 
-Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md, docs/AGENT_WORKFLOW.md, docs/TRACE.md and research/STATUS.md before selecting work. Check open issues and PRs for overlap. These documents are the durable context, not chat history.
+Read README, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/MEASUREMENT.md, docs/AGENT_WORKFLOW.md, docs/TRACE.md and research/STATUS.md before selecting work. For C1/P1/P2 also read docs/C1_CONTRACT.md (normative rule IDs and ownership); P1/P2 use only the merged contract revision. Check open issues and PRs for overlap. These documents are the durable context, not chat history.
 
 ## Execution loop
 1. Select the highest-priority unblocked roadmap item; claim its issue using the lease protocol in docs/AGENT_WORKFLOW.md. Work on a separate branch/worktree. Do not edit another agent's branch.
