@@ -1,0 +1,35 @@
+{
+  "task_id": "P1",
+  "status": "review",
+  "base_sha": "1151618b03170a60cd498b27b8eb23d4bfeda101",
+  "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/14",
+  "evidence_origin": "synthetic",
+  "commands": [
+    "make check (GitHub host CI)",
+    "python3 -m profiler replay tests/fixtures/replay-observed.json --output runs/replay.json"
+  ],
+  "results": [
+    "C1 PR #10 merged at e19ca4cfe4e43531b462066dafc7bf4f444923e3; verified dependency despite stale C1 handoff review status.",
+    "Red 2b466f97be62087ad5e2c1d0fc6e5787884d52b5: Linux 3.11 failed as expected, missing profiler.replay.",
+    "Implemented C1 observation, exact synthetic signal detector, replay fixtures and single v1 projector. Final CI pending."
+  ],
+  "ci_urls": [
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48449820341"
+  ],
+  "artifacts": [
+    "profiler/replay.py",
+    "docs/P1_REPLAY.md",
+    "tests/test_replay.py",
+    "tests/fixtures/replay-observed.json"
+  ],
+  "limitations": [
+    "Synthetic content, not image or hardware capture; no physical action.",
+    "C1 handoff status requires integration-owner reconciliation; no shared contract change.",
+    "Replay assumes declared fixture reset; no live cleanup.",
+    "No exact right-censoring through unsampled timeout tail."
+  ],
+  "next": [
+    "P2"
+  ],
+  "updated_utc": "2026-12-10"
+}

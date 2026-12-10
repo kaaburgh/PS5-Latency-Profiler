@@ -16,16 +16,7 @@ def integer(value, minimum=0):
     return type(value) is int and value >= minimum
 
 
-def validate(trace):
-    fields(trace, "schema_version origin clock config dropped_events trials", "trace")
-    require(type(trace["schema_version"]) is int and trace["schema_version"] == 1,
-            "unsupported schema")
-    origin = trace["origin"]
-    require(origin == "synthetic", "v1 supports synthetic origin only")
-    require(trace["clock"] == "synthetic_ns", "clock/origin mismatch")
-    require(integer(trace["dropped_events"]) and trace["dropped_events"] == 0,
-            "lost or invalid events")
-    config = trace["config"]
+def validate_config(config):
     fields(config, "seed fps_cap refresh_millihz max_sample_gap_ns target firmware model output_mode observer revision vrr hdr",
            "config")
     require(type(config["seed"]) is int, "invalid seed")
@@ -36,6 +27,19 @@ def validate(trace):
         require(type(config[key]) is str and bool(config[key].strip()), f"invalid {key}")
     for key in ("vrr", "hdr"):
         require(type(config[key]) is bool, f"invalid {key}")
+
+
+def validate(trace):
+    fields(trace, "schema_version origin clock config dropped_events trials", "trace")
+    require(type(trace["schema_version"]) is int and trace["schema_version"] == 1,
+            "unsupported schema")
+    origin = trace["origin"]
+    require(origin == "synthetic", "v1 supports synthetic origin only")
+    require(trace["clock"] == "synthetic_ns", "clock/origin mismatch")
+    require(integer(trace["dropped_events"]) and trace["dropped_events"] == 0,
+            "lost or invalid events")
+    config = trace["config"]
+    validate_config(config)
     require(type(trace["trials"]) is list and bool(trace["trials"]), "no trials")
     seen = set()
     last_end = -1
