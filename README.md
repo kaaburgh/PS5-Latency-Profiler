@@ -35,4 +35,6 @@ After a context reset, read the roadmap, the relevant research/tasks/<task-id>.j
 
 Read-only observation and bounded input in offline, authorized environments. No firmware modification, account access, DRM bypass, online gameplay automation, proprietary SDK/game redistribution, or automatic deployment to physical hardware. Hardware support is an explicit, independently validated milestone.
 
-Licensing of original project code is intentionally left for the owner to decide. External code may not be copied until its license and provenance have been reviewed.
+## License
+
+Copyright (C) 2026 PS5-Latency-Profiler contributors. Licensed under the GNU General Public License, version 3 or (at your option) any later version (SPDX: `GPL-3.0-or-later`); see [LICENSE](LICENSE) and [ADR 0003](docs/adr/0003-gpl-3-or-later.md). Third-party files, if any, keep their own license and notices. External code may not be copied until its license and provenance have been reviewed.
