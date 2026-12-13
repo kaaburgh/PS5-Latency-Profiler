@@ -227,15 +227,21 @@ class SessionRunner:
             require(integer(result.frame_id) and integer(result.previous_negative_ns)
                     and result.previous_negative_ns < result.terminal_ns
                     and result.reason is None, "invalid observed record shape")
+        elif result.outcome is Outcome.TIMEOUT:
+            # Optional negative-observation diagnostics, not a positive frame.
+            # P1 owns their measurement semantics and the v1 projection.
+            require(closed_at_deadline and result.terminal_ns == spec.deadline_ns
+                    and result.reason is None
+                    and (result.frame_id is None or integer(result.frame_id))
+                    and (result.previous_negative_ns is None
+                         or (integer(result.previous_negative_ns)
+                             and result.previous_negative_ns <= result.terminal_ns)),
+                    "invalid timeout record shape or source")
+            self._check(cancellation)
         else:
             require(result.frame_id is None and result.previous_negative_ns is None,
                     "unexpected observation fields")
-            if result.outcome is Outcome.TIMEOUT:
-                require(closed_at_deadline and result.terminal_ns == spec.deadline_ns
-                        and result.reason is None, "invalid timeout record shape or source")
-                self._check(cancellation)
-            else:
-                require(isinstance(result.reason, InvalidReason), "invalid reason")
+            require(isinstance(result.reason, InvalidReason), "invalid reason")
         return result
 
     def _cleanup(self):

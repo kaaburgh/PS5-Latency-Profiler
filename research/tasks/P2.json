@@ -16,7 +16,10 @@
     "Prior exact head 407b6d7: 48 tests and smoke, all four host jobs passed.",
     "Review red cc8fbcc: all four jobs failed; Ubuntu 3.11 reproduced 12 assertion failures including baseline gap 999 > 5, stale baseline applied, malformed R15 records and adapter-neutral cancellation.",
     "Addressed three findings: schedule baseline near stimulus, reject stale scheduled baseline before application; enforce R15 record shape and normal timeout source; adapter-neutral preapplication cancellation with original exception detail. Uncertain application remains FAILED. P1 retains actual-gap evaluation.",
-    "Review implementation 668ab5d: all four host CI jobs passed 54 tests + synthetic smoke. Regressions verified on-demand baseline scheduling, stale baseline refused, invalid R15 shapes, timeout from feed refused, and adapter cancellation vs uncertain apply. Final handoff-only head must be checked before merge."
+    "Review implementation 668ab5d: all four host CI jobs passed 54 tests + synthetic smoke. Regressions verified on-demand baseline scheduling, stale baseline refused, invalid R15 shapes, timeout from feed refused, and adapter cancellation vs uncertain apply. Final handoff-only head must be checked before merge.",
+    "Prior review exact head 1ddfab0: 54 tests + smoke, all four jobs passed (49123146088).",
+    "Second review red 20e762f: Ubuntu 3.11/3.13 failed as expected; 5 valid optional TIMEOUT field combinations caused FAILED instead of COMPLETE. Added OBSERVED previous_negative_ns equal/greater-than-terminal negatives, invalid timeout field types/ranges and INVALID metadata negative controls.",
+    "Relaxed TIMEOUT shape only: optional fields None or nonnegative exact int (not bool), previous_negative_ns <= deadline; keep deadline closure, no reason, cancellation and INVALID rules unchanged. Retain metadata unchanged in report and continue subsequent trial. C1 signatures and v1 trace schema unchanged."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450681766",
@@ -25,7 +28,9 @@
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451155985",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451263268",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49122086340",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49122222961"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49122222961",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49123146088",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49160877020"
   ],
   "artifacts": [
     "profiler/session.py",
@@ -36,7 +41,8 @@
     "Synthetic only; cooperative synchronous deadlines detect overruns on return but cannot preempt never-returning backend.",
     "No P1 integration until both PRs merge; no trace projection, network or physical backend.",
     "No independently established terminal times for operational exceptions: retain unrecordable attempts rather than fabricate latency.",
-    "C1 handoff requires owner reconciliation."
+    "C1 handoff requires owner reconciliation.",
+    "P1 PR #14 currently emits no optional TIMEOUT fields and its V1Projector rejects populated ones; P1 must reconcile raw report diagnostics with v1 timeout projection (kind/t_ns only) and test integration. P2 does not validate P1-owned negative-stream continuity or infer censoring."
   ],
   "next": [
     "P4"
