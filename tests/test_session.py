@@ -365,7 +365,18 @@ class LifecycleTests(unittest.TestCase):
             TrialResult(1, Outcome.INVALID, 10, 12, 7, None, InvalidReason.AMBIGUOUS),
             TrialResult(1, Outcome.INVALID, 10, 12, None, None, "ambiguous"),
             TrialResult(1, Outcome.TIMEOUT, 10, 25, None, None, InvalidReason.OTHER),
-            TrialResult(1, Outcome.TIMEOUT, 10, 25, 7, None, None),
+            TrialResult(1, Outcome.OBSERVED, 10, 12, 7, 12, None),
+            TrialResult(1, Outcome.OBSERVED, 10, 12, 7, 13, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, True, None, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, -1, None, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, 1.0, None, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, "7", None, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, False, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, -1, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, 22.0, None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, "22", None),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, 26, None),
+            TrialResult(1, Outcome.INVALID, 10, 12, None, 11, InvalidReason.AMBIGUOUS),
         )
         for terminal in malformed:
             with self.subTest(terminal=terminal):
@@ -427,3 +438,30 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(report.status, SessionStatus.FAILED)
         self.assertIsNone(report.unrecordable_attempts[0].applied_ns)
         self.assertEqual(report.unattempted_trial_ids, ())
+
+    def test_timeout_preserves_optional_observation_fields_and_continues(self):
+        for frame_id, previous_negative_ns in (
+            (None, None), (0, None), (7, None), (None, 22), (7, 22), (7, 25),
+        ):
+            with self.subTest(frame_id=frame_id, previous_negative_ns=previous_negative_ns):
+                samples = (sample(1, 1, 9), sample(1, 2, 22),
+                           sample(2, 3, 39), sample(2, 4, 42))
+                _, backend, flag, factory, runner = build(samples, [(1, ("timeout",))])
+                terminal = TrialResult(1, Outcome.TIMEOUT, 10, 25,
+                                       frame_id, previous_negative_ns, None)
+                prepare = factory.prepare
+                def scripted_prepare(plan, baseline):
+                    observer = prepare(plan, baseline)
+                    if plan.trial_id == 1:
+                        observer.close_at_deadline = lambda: terminal
+                    return observer
+                factory.prepare = scripted_prepare
+                report = runner.run((spec(), spec(2, 40, 55)), flag)
+                self.assertEqual(report.status, SessionStatus.COMPLETE)
+                self.assertEqual(report.results[0], terminal)
+                self.assertEqual(report.results[1].outcome, Outcome.OBSERVED)
+                self.assertEqual(report.unrecordable_attempts, ())
+                self.assertEqual(report.unattempted_trial_ids, ())
+                self.assertTrue(report.cleanup_confirmed)
+                self.assertIsNone(backend.state)
+                self.assert_released(backend)
