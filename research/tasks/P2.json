@@ -19,7 +19,8 @@
     "Review implementation 668ab5d: all four host CI jobs passed 54 tests + synthetic smoke. Regressions verified on-demand baseline scheduling, stale baseline refused, invalid R15 shapes, timeout from feed refused, and adapter cancellation vs uncertain apply. Final handoff-only head must be checked before merge.",
     "Prior review exact head 1ddfab0: 54 tests + smoke, all four jobs passed (49123146088).",
     "Second review red 20e762f: Ubuntu 3.11/3.13 failed as expected; 5 valid optional TIMEOUT field combinations caused FAILED instead of COMPLETE. Added OBSERVED previous_negative_ns equal/greater-than-terminal negatives, invalid timeout field types/ranges and INVALID metadata negative controls.",
-    "Relaxed TIMEOUT shape only: optional fields None or nonnegative exact int (not bool), previous_negative_ns <= deadline; keep deadline closure, no reason, cancellation and INVALID rules unchanged. Retain metadata unchanged in report and continue subsequent trial. C1 signatures and v1 trace schema unchanged."
+    "Relaxed TIMEOUT shape only: optional fields None or nonnegative exact int (not bool), previous_negative_ns <= deadline; keep deadline closure, no reason, cancellation and INVALID rules unchanged. Retain metadata unchanged in report and continue subsequent trial. C1 signatures and v1 trace schema unchanged.",
+    "Second review implementation 78123d0: all four host CI jobs passed 55 tests + synthetic smoke. Optional TIMEOUT metadata preserved and subsequent trial completes; malformed types/ranges and OBSERVED negative timestamp ordering rejected. Verify exact final handoff head CI before merge."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48450681766",
@@ -30,7 +31,8 @@
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49122086340",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49122222961",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49123146088",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49160877020"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49160877020",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49160992922"
   ],
   "artifacts": [
     "profiler/session.py",
