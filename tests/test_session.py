@@ -332,3 +332,98 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(result.unrecordable_attempts[0].applied_ns, 10)
         self.assertTrue(result.cleanup_confirmed)
         self.assertIsNone(backend.state)
+
+    def test_on_demand_baseline_is_scheduled_near_stimulus(self):
+        class OnDemand(VirtualBackend):
+            def sample(self, trial_id, deadline_ns, cancellation):
+                self.calls.append(("sample", self.clock.now_ns(), trial_id))
+                self.clock.advance_to(self.clock.now_ns() + 1)
+                return sample(trial_id, len(self.calls), self.clock.now_ns())
+        clock, backend, flag, factory, runner = build(backend_type=OnDemand)
+        specs = (spec(1, 1000, 1100), spec(2, 5000, 5100))
+        report = runner.run(specs, flag)
+        self.assertEqual(report.status, SessionStatus.COMPLETE)
+        for plan, observer in zip(specs, factory.observers):
+            self.assertLessEqual(observer.applied - observer.baseline.t_ns, plan.max_sample_gap_ns)
+            self.assertLessEqual(observer.baseline.t_ns, plan.stimulus_at_ns)
+        self.assertEqual([x.applied_ns for x in report.results], [1000, 5000])
+
+    def test_stale_baseline_does_not_apply(self):
+        _, backend, flag, _, runner = build((sample(1, 1, 1), sample(1, 2, 12)))
+        report = runner.run((spec(),), flag)
+        self.assertEqual(report.status, SessionStatus.FAILED)
+        self.assertEqual(report.unattempted_trial_ids, (1,))
+        self.assertFalse(any(c[0] == "apply" for c in backend.calls))
+        self.assertTrue(report.cleanup_confirmed)
+
+    def test_malformed_terminal_records_are_unrecordable(self):
+        malformed = (
+            TrialResult(1, Outcome.TIMEOUT, 10, 12, None, None, None),
+            TrialResult(1, Outcome.OBSERVED, 10, 12, None, None, None),
+            TrialResult(1, Outcome.OBSERVED, 10, 12, True, 9, None),
+            TrialResult(1, Outcome.OBSERVED, 10, 12, 1, 9, InvalidReason.OTHER),
+            TrialResult(1, Outcome.INVALID, 10, 12, 7, None, InvalidReason.AMBIGUOUS),
+            TrialResult(1, Outcome.INVALID, 10, 12, None, None, "ambiguous"),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, None, None, InvalidReason.OTHER),
+            TrialResult(1, Outcome.TIMEOUT, 10, 25, 7, None, None),
+        )
+        for terminal in malformed:
+            with self.subTest(terminal=terminal):
+                last = terminal.terminal_ns
+                _, backend, flag, factory, runner = build((sample(1, 1, 9), sample(1, 2, last)))
+                prepare = factory.prepare
+                def scripted_prepare(spec, baseline):
+                    observer = prepare(spec, baseline)
+                    if last == 25:
+                        observer.feed = lambda sample: None
+                        observer.close_at_deadline = lambda: terminal
+                    else:
+                        observer.feed = lambda sample: terminal
+                    return observer
+                factory.prepare = scripted_prepare
+                report = runner.run((spec(),), flag)
+                self.assertEqual(report.status, SessionStatus.FAILED)
+                self.assertEqual(report.results, ())
+                self.assertEqual(report.unrecordable_attempts[0].applied_ns, 10)
+                self.assertTrue(report.cleanup_confirmed)
+
+    def test_timeout_from_feed_at_deadline_is_not_normal_closure(self):
+        _, backend, flag, factory, runner = build((sample(1, 1, 9), sample(1, 2, 25)))
+        prepare = factory.prepare
+        def scripted_prepare(spec, baseline):
+            observer = prepare(spec, baseline)
+            observer.feed = lambda sample: TrialResult(1, Outcome.TIMEOUT, 10, 25, None, None, None)
+            return observer
+        factory.prepare = scripted_prepare
+        report = runner.run((spec(),), flag)
+        self.assertEqual(report.status, SessionStatus.FAILED)
+        self.assertEqual(report.results, ())
+        self.assertEqual(report.unrecordable_attempts[0].applied_ns, 10)
+
+    def test_adapter_neutral_cancellation_before_apply(self):
+        class AdapterCancelled(Exception):
+            pass
+        class Adapter(VirtualBackend):
+            def sample(self, trial_id, deadline_ns, cancellation):
+                cancellation.cancel()
+                raise AdapterCancelled("acquisition cancelled")
+        _, backend, flag, _, runner = build(backend_type=Adapter)
+        report = runner.run((spec(),), flag)
+        self.assertEqual(report.status, SessionStatus.CANCELLED)
+        self.assertEqual(report.unattempted_trial_ids, (1,))
+        self.assertEqual(report.unrecordable_attempts, ())
+        self.assertIn("AdapterCancelled: acquisition cancelled", report.detail)
+        self.assertFalse(any(c[0] == "apply" for c in backend.calls))
+        self.assertTrue(report.cleanup_confirmed)
+        self.assert_released(backend)
+
+    def test_adapter_cancellation_after_uncertain_apply_remains_failed(self):
+        class Adapter(VirtualBackend):
+            def apply(self, stimulus, deadline_ns, cancellation):
+                cancellation.cancel()
+                raise RuntimeError("application uncertain")
+        _, backend, flag, _, runner = build(backend_type=Adapter)
+        report = runner.run((spec(),), flag)
+        self.assertEqual(report.status, SessionStatus.FAILED)
+        self.assertIsNone(report.unrecordable_attempts[0].applied_ns)
+        self.assertEqual(report.unattempted_trial_ids, ())

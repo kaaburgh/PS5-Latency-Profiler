@@ -22,3 +22,5 @@ Report contains every valid planned ID exactly once, in ordered results, unattem
 ## Verification
 
 Run make check offline. Tests cover two-trial repeatability, exact deadline and normal non-detection, cancellation, known/unknown/late application, rejected baseline, typed/unexpected observer faults on all methods, disconnect and early/operational timeout, cleanup failure/overrun, exclusive lease, invalid plans, continuity stop, bounded sample count and backend overrun. All evidence synthetic.
+
+Review acceptance: on-demand baseline acquisition is scheduled within the final gap budget, stale baseline is refused before input, R15 terminal shapes and timeout closure source are enforced, and cancellation before input is adapter-neutral. Uncertain application remains FAILED even with cancellation requested.
