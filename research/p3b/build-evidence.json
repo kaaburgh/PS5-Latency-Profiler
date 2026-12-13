@@ -108,5 +108,14 @@
     "Package archive digests are acquisition-manifest records; debs were cleaned before export. Installed versions and selected executable hashes were independently compared to the bundled manifest.",
     "License notice inspection and inventory, not exhaustive legal review of each upstream file. No upstream code or target binary published.",
     "Repeatability limited to this supplied toolchain/rootfs; no target execution, ABI/runtime or physical observation claim."
-  ]
+  ],
+  "reproduction_script_verification": {
+    "git_blob": "a44d1e6286861e5f77fad71caa4accedefef4d40",
+    "syntax_check": "pass",
+    "additional_fresh_run": "pass",
+    "elf_byte_identical_to_original": true,
+    "sdk_lib_manifest_identical_to_original": true,
+    "tools_manifest_git_blob": "34fa3e4d893851a110ad9480efdc622ac92c65f2",
+    "sdk_lib_manifest_git_blob": "7bf5f4bfb4903eea840f91aececa632a7afeb9c2"
+  }
 }

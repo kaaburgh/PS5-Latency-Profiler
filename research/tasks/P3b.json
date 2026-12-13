@@ -25,11 +25,14 @@
     "2026-12-13 owner-supplied Ubuntu 24.04.5 amd64 rootfs removed environment blocker; verified actual pinned SDK tree against upstream API, clean Git source archive, nine executable hashes and 194 package entries.",
     "Two independent full SDK installs, original C11 compile and cross-link succeeded offline as UID 1000 with no capabilities. Probe ELF 110848 bytes SHA-256 84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d; object and ELF byte-identical across runs, 43 SDK library hashes identical.",
     "ELF64 x86-64 DYN/PIE, three target runtime dependencies, no named undefined symbols; SDK warnings and RWE segment retained as limitations. No target execution or publication.",
-    "Reproduction commands, artifact/manifest/raw-log hashes and selected transcript committed. Owner receives separate text-only raw evidence archive. Final host CI pending; no SDK job in CI."
+    "Reproduction commands, artifact/manifest/raw-log hashes and selected transcript committed. Owner receives separate text-only raw evidence archive. Final host CI pending; no SDK job in CI.",
+    "Cross-link evidence head 3dd9a70: all four Host CI jobs passed (33 tests and synthetic smoke), run 49105323242. No SDK job.",
+    "Verified committed tools.tsv and sdk-libs.sha256 Git blob IDs against local files. Consolidated reproduce-link.sh Git blob a44d1e6286861e5f77fad71caa4accedefef4d40 passed bash -n and an additional isolated fresh run after preserving the original run-a directory. Third ELF and 43 library hashes identical to original run-a. Exact final head CI must be checked before merge."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451610399",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451710874"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451710874",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49105323242"
   ],
   "artifacts": [
     "research/p3b/ACCEPTANCE.md",
