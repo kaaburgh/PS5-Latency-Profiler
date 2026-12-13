@@ -1,6 +1,6 @@
 {
   "task_id": "P3b",
-  "status": "blocked",
+  "status": "review",
   "base_sha": "1151618b03170a60cd498b27b8eb23d4bfeda101",
   "revision_ref": "https://github.com/kaaburgh/PS5-Latency-Profiler/pull/16",
   "evidence_origin": "synthetic",
@@ -10,31 +10,46 @@
     "ls -d /usr/lib/llvm-18 /opt/ps5-payload-sdk",
     "apt-cache policy clang-18 llvm-18 lld-18",
     "GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.connectTimeout=5 ls-remote https://github.com/ps5-payload-dev/sdk.git HEAD",
-    "make check (unchanged host suite via GitHub CI only; no SDK job)"
+    "make check (unchanged host suite via GitHub CI only; no SDK job)",
+    "Offline UID 1000 user/network/PID/mount namespace and chroot: verify source commit/tree, git fsck --full, clean checkout, git archive hash, installed packages and tool hashes.",
+    "make -j1 install DESTDIR=<private-sdk> LLVM_CONFIG=/usr/bin/llvm-config-18 (two independent directories)",
+    "prospero-clang -std=c11 -O2 -Wall -Wextra -Werror -c probe.c -o probe.o; prospero-clang -v probe.o -o probe.elf; llvm-readelf-18 -h -l -d -s probe.elf",
+    "diff probe.sha256; diff sdk-libs.sha256; cmp probe.elf (two independent builds)"
   ],
   "results": [
     "Verified P3 and ADR 0003 merged and owner source-fetch approval in issue #12; no approval blocker for the specified isolated local build.",
     "Local Debian 13.3 preflight failed: distro clang-18/llvm-config-18/ld.lld-18 absent; SDK source remote DNS resolution failed (git exit 128); no SDK installed or cached toolchain packages.",
     "Read pinned SDK makefiles/wrappers via GitHub connector; ordinary C install path appears not to require optional unpinned stubs download or libcxx.sh, neither invoked. Audit and reproducible follow-up documented.",
     "No SDK source checkout, source archive SHA-256, cross-link, target artifact or successful P3b acceptance evidence.",
-    "Documentation-only preflight head 304a467: unchanged host CI checkpoint: host (macos-15, 3.13): success; host (ubuntu-24.04, 3.11): success; host (ubuntu-24.04, 3.13): success; host (macos-15, 3.11): success. This is not SDK build evidence."
+    "Documentation-only preflight head 304a467: unchanged host CI checkpoint: host (macos-15, 3.13): success; host (ubuntu-24.04, 3.11): success; host (ubuntu-24.04, 3.13): success; host (macos-15, 3.11): success. This is not SDK build evidence.",
+    "2026-12-13 owner-supplied Ubuntu 24.04.5 amd64 rootfs removed environment blocker; verified actual pinned SDK tree against upstream API, clean Git source archive, nine executable hashes and 194 package entries.",
+    "Two independent full SDK installs, original C11 compile and cross-link succeeded offline as UID 1000 with no capabilities. Probe ELF 110848 bytes SHA-256 84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d; object and ELF byte-identical across runs, 43 SDK library hashes identical.",
+    "ELF64 x86-64 DYN/PIE, three target runtime dependencies, no named undefined symbols; SDK warnings and RWE segment retained as limitations. No target execution or publication.",
+    "Reproduction commands, artifact/manifest/raw-log hashes and selected transcript committed. Owner receives separate text-only raw evidence archive. Final host CI pending; no SDK job in CI."
   ],
   "ci_urls": [
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451610399"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451610399",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451710874"
   ],
   "artifacts": [
     "research/p3b/ACCEPTANCE.md",
-    "research/p3b/BUILD_REVIEW.md"
+    "research/p3b/BUILD_REVIEW.md",
+    "research/p3b/BUILD_RESULT.md",
+    "research/p3b/build-evidence.json",
+    "research/p3b/build-transcript.txt",
+    "research/p3b/tools.tsv",
+    "research/p3b/sdk-libs.sha256",
+    "research/p3b/reproduce-link.sh"
   ],
   "limitations": [
-    "Blocked by execution environment; need isolated Linux with approved distro LLVM 18 and network access for pinned source/package acquisition, then offline build.",
-    "API source metadata is upstream-reported; no full checkout/script execution or file-level source audit.",
-    "Do not run SDK build in CI, execute output or publish linked binaries. ADR 0002 preserved.",
-    "P4 target-build gate remains blocked; portable host work waits for merged P2/P3."
+    "Synthetic compile/link only, no target execution or ABI/runtime proof; ADR 0002 preserved.",
+    "Supplied outer archive SHA-256 measured locally, no independent companion checksum. Original .deb archive digests are acquisition metadata; installed versions and selected executable hashes verified.",
+    "File notice review/inventory is not exhaustive legal clearance for publication; SDK warnings and RWE LOAD segment require review before runtime use.",
+    "Same pinned rootfs, not cross-environment reproducibility. No target binary in Git, CI or releases. P4 requires its own target-build evidence.",
+    "P3b review until merged; P4 awaits merged P2/P3/P3b as applicable."
   ],
   "next": [
-    "P3b retry in approved isolated environment",
-    "P4 target-build acceptance after successful merged P3b"
+    "P4 (portable work after P2/P3 merge; target build also needs successful merged P3b)"
   ],
-  "updated_utc": "2026-12-10"
+  "updated_utc": "2026-12-13"
 }
