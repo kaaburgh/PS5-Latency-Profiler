@@ -79,21 +79,21 @@ class VirtualBackend:
     def sample(self, trial_id, deadline_ns, cancellation):
         self.calls.append(("sample", self.clock.now_ns(), trial_id))
         if cancellation.requested():
-            raise _Cancelled("cancelled before acquisition")
+            raise RuntimeError("cancelled before acquisition")
         if self.samples:
             pending = self.samples[0]
             if isinstance(pending, Sample) and integer(pending.t_ns):
                 if pending.t_ns <= deadline_ns:
                     self.clock.wait_until_ns(max(self.clock.now_ns(), pending.t_ns), cancellation)
                     if cancellation.requested():
-                        raise _Cancelled("cancelled before acquisition")
+                        raise RuntimeError("cancelled before acquisition")
                     return self.samples.popleft()
             else:
                 # The observer owns malformed-sample classification.
                 return self.samples.popleft()
         self.clock.wait_until_ns(deadline_ns, cancellation)
         if cancellation.requested():
-            raise _Cancelled("cancelled before acquisition")
+            raise RuntimeError("cancelled before acquisition")
         raise NoSampleBeforeDeadline("normal synthetic deadline")
 
     def neutralize(self, deadline_ns):
@@ -188,6 +188,7 @@ class SessionRunner:
         observer.start(applied)
         self._check(cancellation)
         self._bounded(spec.deadline_ns)
+        closed_at_deadline = False
         for _ in range(self.max_samples_per_trial):
             self._check(cancellation)
             try:
@@ -195,6 +196,7 @@ class SessionRunner:
             except NoSampleBeforeDeadline:
                 self._check(cancellation)
                 require(self._time() == spec.deadline_ns, "premature/late normal deadline exception")
+                closed_at_deadline = True
                 result = observer.close_at_deadline()
                 break
             result = observer.feed(sample)
@@ -205,6 +207,7 @@ class SessionRunner:
             if (isinstance(sample, Sample) and type(sample.t_ns) is int
                     and sample.t_ns == spec.deadline_ns
                     and self._time() == spec.deadline_ns):
+                closed_at_deadline = True
                 result = observer.close_at_deadline()
                 break
         else:
@@ -220,8 +223,19 @@ class SessionRunner:
         # A known observed/invalid terminal is already evidence. Keep it even
         # if cancellation arrived during evaluation; the caller stops after cleanup.
         # A normal timeout, unlike such a terminal, requires no cancellation.
-        if result.outcome is Outcome.TIMEOUT:
-            self._check(cancellation)
+        if result.outcome is Outcome.OBSERVED:
+            require(integer(result.frame_id) and integer(result.previous_negative_ns)
+                    and result.previous_negative_ns < result.terminal_ns
+                    and result.reason is None, "invalid observed record shape")
+        else:
+            require(result.frame_id is None and result.previous_negative_ns is None,
+                    "unexpected observation fields")
+            if result.outcome is Outcome.TIMEOUT:
+                require(closed_at_deadline and result.terminal_ns == spec.deadline_ns
+                        and result.reason is None, "invalid timeout record shape or source")
+                self._check(cancellation)
+            else:
+                require(isinstance(result.reason, InvalidReason), "invalid reason")
         return result
 
     def _cleanup(self):
@@ -275,8 +289,19 @@ class SessionRunner:
                     try:
                         self._check(cancellation)
                         self._bounded(spec.stimulus_at_ns)
+                        # Schedule acquisition near input, rather than immediately
+                        # after cleanup. Reserve the other half of the gap for
+                        # acquisition/application timing variation.
+                        lead = max(1, spec.max_sample_gap_ns // 2)
+                        baseline_at = max(self._time(), spec.stimulus_at_ns - lead)
+                        self.clock.wait_until_ns(baseline_at, cancellation)
+                        self._check(cancellation)
+                        require(self._time() == baseline_at, "wait missed baseline schedule")
                         baseline = self._sample(spec.trial_id, spec.stimulus_at_ns, cancellation)
                         observer = observation_session.prepare(spec, baseline)
+                        require(isinstance(baseline, Sample) and integer(baseline.t_ns)
+                                and 0 <= spec.stimulus_at_ns - baseline.t_ns <= spec.max_sample_gap_ns,
+                                "baseline outside scheduled freshness budget")
                         self._check(cancellation)
                         self.clock.wait_until_ns(spec.stimulus_at_ns, cancellation)
                         self._check(cancellation)
@@ -312,7 +337,10 @@ class SessionRunner:
                             unrecordable.append(UnrecordableAttempt(spec.trial_id, applied, message))
                             remaining.remove(spec.trial_id)
                             fail(message)
-                        elif isinstance(error, (_Cancelled, StimulusNotApplied)) and cancellation.requested():
+                        elif cancellation.requested():
+                            # No input was applied (or explicitly known not to
+                            # have been applied). Any adapter may signal cancellation
+                            # via its own exception; preserve that diagnostic.
                             cancelled(message)
                         else:
                             fail(message)
@@ -326,7 +354,10 @@ class SessionRunner:
             except _Cancelled as error:
                 cancelled(str(error))
             except Exception as error:
-                fail(_detail(error))
+                if cancellation.requested():
+                    cancelled(_detail(error))
+                else:
+                    fail(_detail(error))
         finally:
             try:
                 if needs_cleanup:
