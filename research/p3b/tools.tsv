@@ -1,0 +1,9 @@
+/usr/bin/llvm-config-18	/usr/lib/llvm-18/bin/llvm-config	43b8868ed347c026baf0151c21adc1d55d0bd1b010c22f1b0a8976c0aa282ae2
+/usr/bin/clang-18	/usr/lib/llvm-18/bin/clang	8ef402d453d1ba4902e4ee0f0f847f6cfa01400c95aa43c24e97818b9c0e3f45
+/usr/bin/ld.lld-18	/usr/lib/llvm-18/bin/lld	7ad9a0e8fe6d0e79b71172d731e33872c0274e49fceb7b516d774876d5a58ade
+/usr/bin/llvm-ar-18	/usr/lib/llvm-18/bin/llvm-ar	eedd2efbdee80acf60e17e10adeddf31be0347226245f935be95efa3ae00ec79
+/usr/bin/llvm-readelf-18	/usr/lib/llvm-18/bin/llvm-readobj	8ed942a8c33f191480253ff7f236b7e49966c7441d12063d49dce9743aba9a6d
+/usr/bin/readelf	/usr/bin/x86_64-linux-gnu-readelf	b48f244581a13e9dc20f2a4760a3e4236e9752e251553b6b33e566809fd469c9
+/usr/bin/make	/usr/bin/make	d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+/usr/bin/git	/usr/bin/git	2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a
+/usr/bin/python3	/usr/bin/python3.12	6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410

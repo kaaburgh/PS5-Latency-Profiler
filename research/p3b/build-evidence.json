@@ -1,0 +1,166 @@
+{
+  "origin": "synthetic",
+  "scope": "sdk_build_and_cross_link_only",
+  "date": "2026-12-13",
+  "archive": {
+    "filename": "p3b-linux-amd64-llvm18-rootfs.tar.gz",
+    "bytes": 379479431,
+    "sha256": "baef0e8390dbcf09bbf532a86f8005f150f4ba9b017d4324d8e6741606e4404a",
+    "independent_companion_checksum_received": false,
+    "manifest_acquired_utc": "2026-12-13T11:19:50Z",
+    "base_image_id": "sha256:c847a562cd51fccc7a4a756c7afe6fba01e5249a7c8d611e7501137f4bcbb7bd",
+    "base_image_repo_digest": "ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
+  },
+  "source": {
+    "commit": "6dfb63e80473652badecb1bbe56897a884fd0733",
+    "tree": "d9a19ff6f8d2ccb9adbe211a5d37dc3f9cfd88c6",
+    "source_tar_sha256": "c81d086357516dfc891df09780b54f50c05ba0a599bafb740ccc7f818862b0e5",
+    "source_date_epoch": 1795973612,
+    "git_fsck": "pass",
+    "clean_checkout": true,
+    "tree_matches_upstream_api": true,
+    "build_recipe_blob_ids_match_prior_review": true
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "arch": "amd64",
+    "llvm": "18.1.3 (1ubuntu1)",
+    "packages": {
+      "clang_18": "1:18.1.3-1ubuntu1",
+      "llvm_18": "1:18.1.3-1ubuntu1",
+      "llvm_18_dev": "1:18.1.3-1ubuntu1",
+      "lld_18": "1:18.1.3-1ubuntu1",
+      "libc6": "2.39-0ubuntu8.13",
+      "binutils": "2.42-4ubuntu2.11",
+      "make": "4.3-4.1build2",
+      "git": "1:2.43.0-1ubuntu7.5",
+      "python3": "3.12.3-0ubuntu2.1"
+    },
+    "installed_packages_count": 194,
+    "downloaded_deb_hashes_count": 108,
+    "installed_package_manifest_sha256": "d5170f8ff1bc57e8b08104c813098b4db771226865d768552b8e71e6ea8ed104",
+    "downloaded_debs_manifest_sha256": "00174abd2f931b610007618969a5eef36db54f5fc9efb3eff6795ccff88c9e6a",
+    "tools_manifest_sha256": "a2bae85a24965f98dbb6c7207700e69b308d65a44eb2771331bafdb3e8d709ab",
+    "uid": 1000,
+    "gid": 1000,
+    "no_new_privs": true,
+    "capability_bounding_set_empty": true,
+    "network_namespace": true,
+    "network_probe_errno": 101,
+    "proc_and_sys_not_mounted": true,
+    "installed_manifest_verified": true,
+    "tool_hashes_verified": true
+  },
+  "probe": {
+    "source_sha256": "288183fe2980420a1b5487e68e1e6a0422182877fc6bf15c66596619272dd809",
+    "source_bytes": 176,
+    "object_sha256": "e432cd02d35571f9b029313947e9a818f255fa5f03e73f522fc41b29f5401adb",
+    "object_bytes": 1032,
+    "elf_sha256": "84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d",
+    "elf_bytes": 110848,
+    "elf_class": "ELF64",
+    "byte_order": "little",
+    "machine": "x86_64",
+    "object_type": "REL",
+    "elf_type": "DYN",
+    "pie": true,
+    "needed": [
+      "libkernel_web.sprx",
+      "libSceLibcInternal.sprx",
+      "libSceNet.sprx"
+    ],
+    "named_undefined_symbols": 0,
+    "load_segment_rwe": true,
+    "executed": false,
+    "independent_sdk_installs": 2,
+    "identical_object_sha256": true,
+    "identical_elf_bytes": true,
+    "identical_sdk_lib_hashes": true,
+    "sdk_lib_file_count": 43,
+    "sdk_lib_manifest_sha256": "2ba03a03deca9084b227e6e27217cbafff2544353224ac6a452c58cfe4e5f875"
+  },
+  "runs": [
+    {
+      "directory": "/work/run-a",
+      "sdk_build_exit": 0,
+      "compile_exit": 0,
+      "link_exit": 0,
+      "build_log_sha256": "8809fef317f07e8d156bcfa377e40d0e98cd158d09008ec4a9c933cc1621749b",
+      "link_log_sha256": "cb19c7f18f14ab7a1b11733edb7162e642d868a116aef4a39207485a85c0f67f"
+    },
+    {
+      "directory": "/work/run-b",
+      "sdk_build_exit": 0,
+      "compile_exit": 0,
+      "link_exit": 0,
+      "build_log_sha256": "d62371ecbdfe9dfe55663bc3e4980edc062bb5c390049980ef60a86a5a687b45",
+      "link_log_sha256": "cad4ce278b3ff7d16904a025e458829cba2728523bdb0aeba4195bc2919b4a68"
+    }
+  ],
+  "logs": {
+    "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "object_inspection_sha256": "68817a9046520c387f115b02d1f70f1b4da913c81de47ef84c74199f4ff8e38d",
+    "elf_inspection_sha256": "2d91d3a3c439c2d2d2b418f1b364d010ae412d44041a130163d9d038d5ec94e4",
+    "owner_text_evidence_archive_sha256": "34057165f62b5cf6394f1a2de1c25d6a31b1282a2deff07c0a97f28e2db709b4"
+  },
+  "limitations": [
+    "No separate outer archive checksum was supplied; observed archive hash identifies the exact input but is not independent authentication.",
+    "Package archive digests are acquisition-manifest records; debs were cleaned before export. Installed versions and selected executable hashes were independently compared to the bundled manifest.",
+    "License notice inspection and inventory, not exhaustive legal review of each upstream file. No upstream code or target binary published.",
+    "Repeatability limited to this supplied toolchain/rootfs; no target execution, ABI/runtime or physical observation claim."
+  ],
+  "reproduction_script_verification": {
+    "git_blob": "a44d1e6286861e5f77fad71caa4accedefef4d40",
+    "syntax_check": "pass",
+    "additional_fresh_run": "pass",
+    "elf_byte_identical_to_original": true,
+    "sdk_lib_manifest_identical_to_original": true,
+    "tools_manifest_git_blob": "34fa3e4d893851a110ad9480efdc622ac92c65f2",
+    "sdk_lib_manifest_git_blob": "7bf5f4bfb4903eea840f91aececa632a7afeb9c2"
+  },
+  "review_followup": {
+    "date": "2026-12-13",
+    "acquisition_script_git_blob": "541cf64f90a4921ab40b5f522556a78582448da3",
+    "acquisition_script_sha256": "8b5ace0b2533b3310495d0f7fc42ed65647f0b3d6b7727fbf53ad48380f5c4f7",
+    "installed_manifest_git_blob": "463c3b323a17df7c48167d289a25d8f3e464d80b",
+    "downloaded_manifest_git_blob": "20bb5c7e8f2dcb314717c38c11e4c62ce96ededf",
+    "manifest_hashes_match_original": true,
+    "revised_script_git_blob": "efc53a2a993278c7926ff3e90b7684a3016178dd",
+    "syntax_checks": "pass",
+    "negative_manifest_tests": [
+      {
+        "name": "tools.tsv",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      },
+      {
+        "name": "installed-packages.tsv",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      },
+      {
+        "name": "downloaded-debs.sha256",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      }
+    ],
+    "inherited_path_traps": [
+      "git",
+      "make",
+      "python3",
+      "sha256sum",
+      "tar",
+      "llvm-readelf-18"
+    ],
+    "path_traps_executed": false,
+    "initial_extraction_build_failure": "Clang unable to make temporary file: Permission denied; restored private /tmp mode 1777 after tar --no-same-permissions, preserved failed directory",
+    "fresh_offline_run": "pass",
+    "elf_sha256": "84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d",
+    "sdk_lib_manifest_sha256": "2ba03a03deca9084b227e6e27217cbafff2544353224ac6a452c58cfe4e5f875",
+    "elf_and_library_hashes_match_original": true,
+    "fresh_docker_acquisition": "not run; no Docker engine; historical apt package availability unverified"
+  }
+}
