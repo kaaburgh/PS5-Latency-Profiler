@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from .trace import simulate, summarize, validate
+from .replay import replay
 
 
 def read_trace(path):
@@ -53,6 +54,9 @@ def main(argv=None):
     sim.add_argument("--seed", type=int, default=42)
     sim.add_argument("--fps", type=int, default=30)
     sim.add_argument("--refresh-hz", type=int, default=60)
+    recorded = commands.add_parser("replay")
+    recorded.add_argument("path")
+    recorded.add_argument("--output", required=True)
     for name in ("validate", "summarize"):
         commands.add_parser(name).add_argument("path")
     args = parser.parse_args(argv)
@@ -63,6 +67,13 @@ def main(argv=None):
             write_trace(path, trace)
             result = {"origin": trace["origin"], "output": str(path),
                       "trials": len(trace["trials"])}
+        elif args.command == "replay":
+            recorded = replay(read_trace(args.path))
+            path = Path(args.output)
+            write_trace(path, recorded.trace)
+            result = {"origin": "synthetic", "output": str(path),
+                      "trials": len(recorded.trace["trials"]),
+                      "diagnostics": recorded.diagnostics}
         else:
             trace = read_trace(args.path)
             validate(trace)
