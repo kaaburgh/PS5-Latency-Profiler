@@ -33,3 +33,21 @@ Full textual logs and manifests (no target files) were separately prepared for t
 ## Acceptance and next work
 
 Local cross-link evidence is successful and reproducible within this exact rootfs; status review until integration owner accepts and merges PR #16. P4 remains dependent on merged P2 and P3 and a successful merged P3b for target-build acceptance. P4 should build its own original target using the pinned environment and independently record its evidence; this minimal probe does not establish P4 build success. No runtime, privilege, firmware compatibility, input/capture ABI or latency claim. ADR 0002 and ADR 0003 are unchanged.
+
+
+## Review follow-up: acquisition provenance and fail-closed reproduction
+
+The repository now includes the exact original [macOS Docker acquisition script](prepare-p3b-toolchain.sh) (Git blob 541cf64f90a4921ab40b5f522556a78582448da3, SHA-256 8b5ace0b2533b3310495d0f7fc42ed65647f0b3d6b7727fbf53ad48380f5c4f7), [installed package inventory](installed-packages.tsv) (194 entries), and [downloaded .deb digest inventory](downloaded-debs.sha256) (108 entries). Both manifests were recovered from the original text evidence archive (SHA-256 recorded above), match the digests in build-evidence.json and are byte-for-byte copies (Git blobs 463c3b323a17df7c48167d289a25d8f3e464d80b and 20bb5c7e8f2dcb314717c38c11e4c62ce96ededf). These files contain package names, versions, architecture and hashes only; no binaries, host paths or secrets.
+
+For a new acquisition on a local Docker engine, specify the recorded immutable base image rather than the historical script's default floating tag:
+
+    BASE_IMAGE=ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 bash research/p3b/prepare-p3b-toolchain.sh p3b-reacquired
+    for name in installed-packages.tsv downloaded-debs.sha256 tools.tsv; do
+        cmp "research/p3b/$name" "p3b-reacquired/manifest/$name" || exit 1
+    done
+
+The original acquisition script is preserved unchanged for provenance, not a claim that today's apt mirrors still provide exactly the December 13 versions. If mirror resolution drifts, obtain the exact distro packages from an approved snapshot/cache, pin versions from installed-packages.tsv (APT package=version syntax; retain architecture qualifiers), check each downloaded archive against downloaded-debs.sha256 before installing and compare the resulting full inventory and tool hashes. Do not silently use newer packages or regenerate the expected manifests. The package manifests, base digest and original acquisition procedure are sufficient to identify the inputs even without the owner's tarball, but availability of historical packages and a fresh Docker acquisition were not tested in this review cycle. The supplied rootfs remains the verified reference.
+
+The revised reproduce-link.sh resets PATH to /usr/bin:/bin, checks the exact SHA-256 and line count of all three manifests before using their contents, recomputes the installed package inventory, verifies executable hashes, then checks source commit/tree/archive. SOURCE_DATE_EPOCH assignment now propagates command failure and checks the pinned commit timestamp. The original acquisition script and the revised reproduction script passed bash -n. In a fresh private extraction of the same rootfs, three negative trials (individually empty tools.tsv, installed-packages.tsv, downloaded-debs.sha256) each exited 1 before creating a build directory. The positive run used a deliberately poisoned inherited PATH with shadow git, make, python3, sha256sum, tar and llvm-readelf-18 executables that would fail; none were called. An initial build attempt failed because the extraction's --no-same-permissions stripped the writable mode of /tmp (Clang could not create a temporary file); after restoring the private rootfs /tmp to mode 1777 and preserving the failed directory, a clean isolated run of script blob efc53a2a993278c7926ff3e90b7684a3016178dd succeeded, with the original 110848-byte ELF hash and all 43 library hashes unchanged. No target execution. The original three successful runs remain historical evidence.
+
+All inputs remain synthetic build/link evidence; no claim of independent reacquisition or of hardware compatibility.

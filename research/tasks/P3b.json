@@ -25,14 +25,18 @@
     "2026-12-13 owner-supplied Ubuntu 24.04.5 amd64 rootfs removed environment blocker; verified actual pinned SDK tree against upstream API, clean Git source archive, nine executable hashes and 194 package entries.",
     "Two independent full SDK installs, original C11 compile and cross-link succeeded offline as UID 1000 with no capabilities. Probe ELF 110848 bytes SHA-256 84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d; object and ELF byte-identical across runs, 43 SDK library hashes identical.",
     "ELF64 x86-64 DYN/PIE, three target runtime dependencies, no named undefined symbols; SDK warnings and RWE segment retained as limitations. No target execution or publication.",
-    "Reproduction commands, artifact/manifest/raw-log hashes and selected transcript committed. Owner receives separate text-only raw evidence archive. Final host CI pending; no SDK job in CI.",
+    "Reproduction commands, artifact/manifest/raw-log hashes and selected transcript committed. Owner receives separate text-only raw evidence archive. no SDK job in CI.",
     "Cross-link evidence head 3dd9a70: all four Host CI jobs passed (33 tests and synthetic smoke), run 49105323242. No SDK job.",
-    "Verified committed tools.tsv and sdk-libs.sha256 Git blob IDs against local files. Consolidated reproduce-link.sh Git blob a44d1e6286861e5f77fad71caa4accedefef4d40 passed bash -n and an additional isolated fresh run after preserving the original run-a directory. Third ELF and 43 library hashes identical to original run-a. Exact final head CI must be checked before merge."
+    "Verified committed tools.tsv and sdk-libs.sha256 Git blob IDs against local files. Consolidated reproduce-link.sh Git blob a44d1e6286861e5f77fad71caa4accedefef4d40 passed bash -n and an additional isolated fresh run after preserving the original run-a directory. Third ELF and 43 library hashes identical to original run-a. Exact final head CI must be checked before merge.",
+    "Prior exact head fc4407c: 4/4 Host CI, 33 tests and smoke (49105469373).",
+    "Review follow-up: retained exact acquisition script and original 194 installed-package /108 downloaded-.deb manifests; all three Git blob IDs verified against attachment bytes and package manifest SHA-256 matched recorded evidence.",
+    "Revised reproduce-link.sh verified PATH, exact manifest digests/line counts, installed inventory and pinned SOURCE_DATE_EPOCH; bash -n passed. Empty each of three manifests: exit 1 before build directory. Fresh offline build with poisoned inherited PATH reproduced ELF and 43 library hashes after correcting private extracted /tmp mode; no target execution. Fresh Docker acquisition not run; mirror availability not verified."
   ],
   "ci_urls": [
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451610399",
     "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/48451710874",
-    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49105323242"
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49105323242",
+    "https://github.com/kaaburgh/PS5-Latency-Profiler/actions/runs/49105469373"
   ],
   "artifacts": [
     "research/p3b/ACCEPTANCE.md",
@@ -42,14 +46,18 @@
     "research/p3b/build-transcript.txt",
     "research/p3b/tools.tsv",
     "research/p3b/sdk-libs.sha256",
-    "research/p3b/reproduce-link.sh"
+    "research/p3b/reproduce-link.sh",
+    "research/p3b/prepare-p3b-toolchain.sh",
+    "research/p3b/installed-packages.tsv",
+    "research/p3b/downloaded-debs.sha256"
   ],
   "limitations": [
     "Synthetic compile/link only, no target execution or ABI/runtime proof; ADR 0002 preserved.",
     "Supplied outer archive SHA-256 measured locally, no independent companion checksum. Original .deb archive digests are acquisition metadata; installed versions and selected executable hashes verified.",
     "File notice review/inventory is not exhaustive legal clearance for publication; SDK warnings and RWE LOAD segment require review before runtime use.",
     "Same pinned rootfs, not cross-environment reproducibility. No target binary in Git, CI or releases. P4 requires its own target-build evidence.",
-    "P3b review until merged; P4 awaits merged P2/P3/P3b as applicable."
+    "P3b review until merged; P4 awaits merged P2/P3/P3b as applicable.",
+    "Historical acquisition script preserved exactly; fresh exact acquisition requires recorded base digest and matching package versions/digests, which may need an approved snapshot/cache. No new Docker acquisition tested."
   ],
   "next": [
     "P4 (portable work after P2/P3 merge; target build also needs successful merged P3b)"

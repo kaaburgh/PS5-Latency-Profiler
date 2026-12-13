@@ -1,5 +1,7 @@
 # P3b acceptance and preflight
 
+**Historical record:** failed environment preflight, 2026-12-10. Superseded for build status by [BUILD_RESULT.md](BUILD_RESULT.md) (successful offline cross-link, 2026-12-13). The pinned build-path review and original acceptance criteria remain applicable. P3b's integration gate still requires owner review and merge.
+
 Issue #12; P3 merged at 6c8fbfe, owner approval in #12 comment 7570809454, ADR 0003 merged at 1151618. No remaining approval gate for the specified isolated local build.
 
 Acceptance:

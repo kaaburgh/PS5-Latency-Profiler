@@ -1,5 +1,7 @@
 # P3b pinned build-path review and handoff (blocked)
 
+**Historical record:** failed environment preflight, 2026-12-10. Superseded for build status by [BUILD_RESULT.md](BUILD_RESULT.md) (successful offline cross-link, 2026-12-13). The pinned build-path review and original acceptance criteria remain applicable. P3b's integration gate still requires owner review and merge.
+
 This note is an upstream-source inspection plus local prerequisite failure, not a successful cross-build. Evidence origin: synthetic for planned probe; upstream-reported for SDK source/build claims. No binaries or copied upstream code are included.
 
 ## Approved scope

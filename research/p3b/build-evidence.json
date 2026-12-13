@@ -117,5 +117,50 @@
     "sdk_lib_manifest_identical_to_original": true,
     "tools_manifest_git_blob": "34fa3e4d893851a110ad9480efdc622ac92c65f2",
     "sdk_lib_manifest_git_blob": "7bf5f4bfb4903eea840f91aececa632a7afeb9c2"
+  },
+  "review_followup": {
+    "date": "2026-12-13",
+    "acquisition_script_git_blob": "541cf64f90a4921ab40b5f522556a78582448da3",
+    "acquisition_script_sha256": "8b5ace0b2533b3310495d0f7fc42ed65647f0b3d6b7727fbf53ad48380f5c4f7",
+    "installed_manifest_git_blob": "463c3b323a17df7c48167d289a25d8f3e464d80b",
+    "downloaded_manifest_git_blob": "20bb5c7e8f2dcb314717c38c11e4c62ce96ededf",
+    "manifest_hashes_match_original": true,
+    "revised_script_git_blob": "efc53a2a993278c7926ff3e90b7684a3016178dd",
+    "syntax_checks": "pass",
+    "negative_manifest_tests": [
+      {
+        "name": "tools.tsv",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      },
+      {
+        "name": "installed-packages.tsv",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      },
+      {
+        "name": "downloaded-debs.sha256",
+        "mutation": "empty",
+        "exit": 1,
+        "build_directory_created": false
+      }
+    ],
+    "inherited_path_traps": [
+      "git",
+      "make",
+      "python3",
+      "sha256sum",
+      "tar",
+      "llvm-readelf-18"
+    ],
+    "path_traps_executed": false,
+    "initial_extraction_build_failure": "Clang unable to make temporary file: Permission denied; restored private /tmp mode 1777 after tar --no-same-permissions, preserved failed directory",
+    "fresh_offline_run": "pass",
+    "elf_sha256": "84a8e7dd0f3c2f74779dfc7cf0f29eb7bd005da1a314b1714d987a06f5a9a57d",
+    "sdk_lib_manifest_sha256": "2ba03a03deca9084b227e6e27217cbafff2544353224ac6a452c58cfe4e5f875",
+    "elf_and_library_hashes_match_original": true,
+    "fresh_docker_acquisition": "not run; no Docker engine; historical apt package availability unverified"
   }
 }
